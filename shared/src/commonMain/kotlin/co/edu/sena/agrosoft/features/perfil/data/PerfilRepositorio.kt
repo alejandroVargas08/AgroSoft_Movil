@@ -1,6 +1,7 @@
 package co.edu.sena.agrosoft.features.perfil.data
 
 import co.edu.sena.agrosoft.core.network.ApiCliente
+import co.edu.sena.agrosoft.core.offline.CacheLocal
 import co.edu.sena.agrosoft.features.tareas.data.Resultado
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -60,13 +61,15 @@ private data class LoginDto(val correo: String, val password: String)
 
 class PerfilRepositorio(private val http: HttpClient = ApiCliente.http) {
 
-    suspend fun obtener(id: Int): Resultado<Perfil> = try {
+    suspend fun obtener(id: Int): Resultado<Perfil> = CacheLocal.conCache<Perfil>("perfil:$id") { obtenerRemoto(id) }
+
+    private suspend fun obtenerRemoto(id: Int): Resultado<Perfil> = try {
         val r = http.get("usuarios/$id")
         if (r.status.isSuccess()) Resultado.Ok(r.body()) else Resultado.Falla(mensajeDe(r))
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Resultado.Falla("No se pudo conectar con el servidor. Revisa tu conexión.")
+        Resultado.Falla("No se pudo conectar con el servidor. Revisa tu conexión.", sinConexion = true)
     }
 
     suspend fun actualizar(id: Int, cambios: CambiosPerfil): Resultado<Unit> = try {

@@ -38,6 +38,8 @@ import co.edu.sena.agrosoft.core.navigation.Pantalla
 import co.edu.sena.agrosoft.core.navigation.Rol
 import co.edu.sena.agrosoft.core.navigation.subtituloDe
 import co.edu.sena.agrosoft.core.navigation.tituloDe
+import co.edu.sena.agrosoft.core.offline.Red
+import co.edu.sena.agrosoft.core.offline.Sincronizador
 import co.edu.sena.agrosoft.core.push.PermisoNotificaciones
 import co.edu.sena.agrosoft.core.push.RegistroPush
 import co.edu.sena.agrosoft.core.seguridad.AccesoBiometrico
@@ -45,6 +47,8 @@ import co.edu.sena.agrosoft.core.seguridad.Credenciales
 import co.edu.sena.agrosoft.core.seguridad.autenticarBiometria
 import co.edu.sena.agrosoft.core.theme.AgroColors
 import co.edu.sena.agrosoft.core.theme.AgroSoftTheme
+import co.edu.sena.agrosoft.core.ui.SoloWeb
+import co.edu.sena.agrosoft.core.ui.BannerConexion
 import co.edu.sena.agrosoft.core.ui.BarraInferiorCristal
 import co.edu.sena.agrosoft.core.ui.BarraSuperior
 import co.edu.sena.agrosoft.core.ui.ContenedorVolver
@@ -71,6 +75,7 @@ import co.edu.sena.agrosoft.features.inicio.presentation.InicioAprendizScreen
 import co.edu.sena.agrosoft.features.inicio.presentation.InicioInstructorScreen
 import co.edu.sena.agrosoft.features.mas.presentation.MasScreen
 import co.edu.sena.agrosoft.features.notificaciones.presentation.NotificacionesScreen
+import co.edu.sena.agrosoft.features.novedades.presentation.NovedadesScreen
 import co.edu.sena.agrosoft.features.notificaciones.presentation.NotificacionesViewModel
 import co.edu.sena.agrosoft.features.perfil.presentation.PerfilScreen
 import co.edu.sena.agrosoft.features.revision.presentation.RevisionScreen
@@ -82,6 +87,9 @@ import co.edu.sena.agrosoft.features.tareas.presentation.TareasAprendizScreen
 import co.edu.sena.agrosoft.features.terreno.presentation.DetalleVueloScreen
 import co.edu.sena.agrosoft.features.terreno.presentation.TerrenoScreen
 import co.edu.sena.agrosoft.features.terreno.presentation.TerrenoViewModel
+import co.edu.sena.agrosoft.features.wiki.presentation.DetalleEpaScreen
+import co.edu.sena.agrosoft.features.wiki.presentation.WikiEpaScreen
+import co.edu.sena.agrosoft.features.wiki.presentation.WikiViewModel
 import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
 import coil3.network.ktor3.KtorNetworkFetcherFactory
@@ -148,6 +156,7 @@ fun App() {
 
         val cerrarSesion: () -> Unit = {
             alcance.launch {
+                Sincronizador.detener()
                 withTimeoutOrNull(3_000) { RegistroPush.darDeBaja() }
                 acceso = Acceso.LOGIN
                 login.cerrarSesion()
@@ -357,12 +366,20 @@ private fun AppPrincipal(
     val actividades = viewModel(key = "actividades-${sesion.id}") { ActividadesViewModel() }
     val admin = viewModel(key = "admin-${sesion.id}") { AdminViewModel() }
     val agrobot = viewModel(key = "agrobot-${sesion.id}") { AgroBotViewModel(sesion.id) }
+    val wiki = viewModel(key = "wiki-${sesion.id}") { WikiViewModel() }
     val creandoTarea = pantalla == Pantalla.ACTIVIDADES && actividades.estado.creando
     val chatAbierto = pantalla == Pantalla.AGROBOT && agrobot.estado.abierta
     val focusManager = LocalFocusManager.current
     val tecladoAbierto = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val enLinea by Red.enLinea.collectAsState()
+    val porEnviar by Sincronizador.pendientes.collectAsState()
+    val enviando by Sincronizador.sincronizando.collectAsState()
 
     PermisoNotificaciones()
+
+    LaunchedEffect(sesion.id) {
+        Sincronizador.iniciar()
+    }
 
     LaunchedEffect(sesion.id) {
         RegistroPush.registrar()
@@ -378,9 +395,17 @@ private fun AppPrincipal(
         if (esAdmin) admin.cargar()
     }
     LaunchedEffect(sesion.id) {
+        var vuelta = 0
         while (true) {
-            delay(60_000)
+            delay(if (Red.enLinea.value) 2_000 else 15_000)
+            vuelta++
+            avisos.refrescar(contar = vuelta % 5 == 0)
+        }
+    }
+    LaunchedEffect(enLinea) {
+        if (enLinea) {
             avisos.refrescar()
+            Sincronizador.avisar()
         }
     }
 
@@ -390,6 +415,7 @@ private fun AppPrincipal(
         pantalla == Pantalla.DETALLE_SENSOR -> sensores.estado.seleccionado?.nombreSensor
         pantalla == Pantalla.DETALLE_VUELO -> terreno.estado.seleccionado?.nombre
         pantalla == Pantalla.DETALLE_ACTIVIDAD -> actividades.estado.seleccionada?.actividad?.titulo
+        pantalla == Pantalla.DETALLE_EPA -> wiki.estado.seleccionada?.nombre
         else -> null
     } ?: tituloDe(pantalla, sesion.rol, sesion.nombre)
 
@@ -453,6 +479,8 @@ private fun AppPrincipal(
                 onAvatar = { navegador.ir(Pantalla.PERFIL) },
             )
 
+            if (esActual) BannerConexion(enLinea = enLinea, porEnviar = porEnviar, enviando = enviando)
+
             if (p == Pantalla.AGROBOT) {
                 AgroBotScreen(
                     vm = agrobot,
@@ -481,6 +509,7 @@ private fun AppPrincipal(
                         terreno = terreno,
                         actividades = actividades,
                         admin = admin,
+                        wiki = wiki,
                         abrirSensor = abrirSensor,
                         onSesionActualizada = onSesionActualizada,
                         onCerrarSesion = onCerrarSesion,
@@ -556,6 +585,7 @@ private fun Contenido(
     terreno: TerrenoViewModel,
     actividades: ActividadesViewModel,
     admin: AdminViewModel,
+    wiki: WikiViewModel,
     abrirSensor: (Int) -> Unit,
     onSesionActualizada: (Sesion) -> Unit,
     onCerrarSesion: () -> Unit,
@@ -643,6 +673,7 @@ private fun Contenido(
             onAbrir = { n ->
                 when (n.tipo) {
                     "tarea", "solicitud" -> navegador.cambiarPestana(Pantalla.TRABAJO)
+                    "novedad" -> if (!esAdmin) navegador.ir(Pantalla.NOVEDADES)
                     "insumo_bajo", "herramienta_danada" -> if (esAdmin) navegador.cambiarPestana(Pantalla.ALERTAS)
                 }
             },
@@ -673,6 +704,15 @@ private fun Contenido(
             },
             onCerrarSesion = onCerrarSesion,
         )
+        Pantalla.WIKI_EPA -> WikiEpaScreen(
+            vm = wiki,
+            onAbrir = { epa ->
+                wiki.abrir(epa)
+                navegador.ir(Pantalla.DETALLE_EPA)
+            },
+        )
+        Pantalla.DETALLE_EPA -> DetalleEpaScreen(vm = wiki)
+        Pantalla.NOVEDADES -> NovedadesScreen(sesionId = sesion.id, rol = sesion.rol)
         Pantalla.SOLO_WEB -> SoloWeb()
         else -> EnConstruccion(tituloDe(pantalla, sesion.rol, sesion.nombre))
     }
@@ -692,28 +732,6 @@ private fun EnConstruccion(nombre: String) {
                 fontSize = 12.sp,
                 color = AgroColors.TextMuted,
                 textAlign = TextAlign.Center,
-            )
-        }
-    }
-}
-
-@Composable
-private fun SoloWeb() {
-    Tarjeta(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Icon(Lucide.Monitor, contentDescription = null, tint = AgroColors.Primary, modifier = Modifier.size(32.dp))
-            Spacer(Modifier.height(12.dp))
-            Text("Disponible en la web", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = AgroColors.Title)
-            Spacer(Modifier.height(6.dp))
-            Text(
-                "Esta función se usa desde la versión web de AgroSoft. Muy pronto también estará en la app.",
-                fontSize = 12.sp,
-                color = AgroColors.TextMuted,
-                textAlign = TextAlign.Center,
-                lineHeight = 17.sp,
             )
         }
     }

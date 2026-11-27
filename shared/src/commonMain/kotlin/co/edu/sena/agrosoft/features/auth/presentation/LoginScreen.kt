@@ -29,6 +29,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -64,7 +65,6 @@ fun LoginScreen(
             .imePadding(),
         contentAlignment = Alignment.TopCenter,
     ) {
-        // Aqui se centra
         Column(
             modifier = Modifier
                 .widthIn(max = 480.dp)
@@ -75,7 +75,6 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            // Encabezado
             Image(
                 painter = painterResource(Res.drawable.logo_agrosoft),
                 contentDescription = "AgroSoft",
@@ -92,7 +91,6 @@ fun LoginScreen(
             Text("Trabajo de campo SENA", fontSize = 14.sp, color = AgroColors.TextSecondary)
             Spacer(Modifier.height(24.dp))
 
-            // Tarjeta
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -113,7 +111,7 @@ fun LoginScreen(
                     valor = correo,
                     onCambio = onCorreoChange,
                     marcador = "correo@sena.edu.co",
-                    opciones = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                    opciones = KeyboardOptions(keyboardType = KeyboardType.Text, capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Next),
                 )
 
                 Spacer(Modifier.height(16.dp))
@@ -211,7 +209,6 @@ fun LoginScreen(
                 }
             }
 
-            // Aquí esta lo del sena
             Spacer(Modifier.height(24.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(
@@ -252,7 +249,6 @@ private fun Mensaje(texto: String, color: Color, fondo: Color) {
     )
 }
 
-/** Para enfoncar  */
 @Composable
 private fun Campo(
     valor: String,

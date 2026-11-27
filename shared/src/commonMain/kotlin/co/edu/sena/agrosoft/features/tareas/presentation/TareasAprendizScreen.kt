@@ -37,6 +37,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import co.edu.sena.agrosoft.core.offline.Red
+import co.edu.sena.agrosoft.core.offline.leerArchivoLocal
+import co.edu.sena.agrosoft.core.push.RegistroPush
 import co.edu.sena.agrosoft.core.theme.AgroColors
 import co.edu.sena.agrosoft.core.ui.Tarjeta
 import co.edu.sena.agrosoft.core.util.Fechas
@@ -48,6 +51,8 @@ import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberCameraPickerLauncher
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.readBytes
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.decodeToImageBitmap
@@ -56,7 +61,15 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
 fun TareasAprendizScreen(sesionId: Int) {
     val vm = viewModel(key = "tareas-aprendiz-$sesionId") { TareasViewModel() }
     val e = vm.estado
-    LaunchedEffect(Unit) { vm.cargar() }
+    LaunchedEffect(Unit) {
+        vm.cargar()
+        launch { RegistroPush.llegadas.collect { vm.refrescar() } }
+        launch { Red.enLinea.drop(1).collect { if (it) vm.refrescar() } }
+        while (true) {
+            delay(5_000)
+            vm.refrescar()
+        }
+    }
 
     val alcance = rememberCoroutineScope()
     var actividadFoto by remember { mutableStateOf<Int?>(null) }
@@ -84,9 +97,15 @@ fun TareasAprendizScreen(sesionId: Int) {
             }
         }
 
+        e.errorSincronizacion?.let {
+            Spacer(Modifier.height(12.dp))
+            Mensaje(it, AgroColors.Error, AgroColors.ErrorSoft, Lucide.CircleAlert)
+        }
+
         e.aviso?.let {
             Spacer(Modifier.height(12.dp))
-            Mensaje(it, AgroColors.PrimaryDark, AgroColors.SuccessSoft, Lucide.CircleCheck)
+            if (e.avisoSinSenal) Mensaje(it, AgroColors.Warning, AgroColors.WarningSoft, Lucide.WifiOff)
+            else Mensaje(it, AgroColors.PrimaryDark, AgroColors.SuccessSoft, Lucide.CircleCheck)
         }
 
         Spacer(Modifier.height(16.dp))
@@ -162,6 +181,10 @@ private fun TarjetaTarea(
                     fontWeight = FontWeight.Bold,
                     color = if (urgente) AgroColors.Accent else Color(0xFF6A7D6D),
                 )
+                if (t.id in e.tareasSinEnviar) {
+                    Spacer(Modifier.height(6.dp))
+                    SinEnviar()
+                }
             }
             Icon(
                 if (abierta) Lucide.ChevronUp else Lucide.ChevronDown,
@@ -215,7 +238,8 @@ private fun TarjetaTarea(
                     t.estado == "EN_PROGRESO" -> Boton("Entregar tarea", primario = true) { vm.empezarEntrega(t.id) }
                     t.estado == "DEVUELTA" -> Boton("Corregir y entregar", primario = true) { vm.empezarEntrega(t.id) }
                     t.estado == "ENTREGADA" -> Text(
-                        "Tu instructor está revisando esta entrega.",
+                        if (t.id in e.tareasSinEnviar) "Tu entrega está guardada en el celular. Se enviará sola cuando vuelva el internet."
+                        else "Tu instructor está revisando esta entrega.",
                         fontSize = 11.sp,
                         color = AgroColors.TextMuted,
                     )
@@ -240,8 +264,9 @@ private fun SeccionEvidencias(
     onCamara: () -> Unit,
     onGaleria: () -> Unit,
 ) {
-    val guardadas = e.fotosGuardadas(actividadId)
+    val subidas = e.fotosSubidas(actividadId)
     val locales = e.fotosLocales[actividadId].orEmpty()
+    val pendientes = e.fotosPendientes[actividadId].orEmpty()
 
     Column(
         modifier = Modifier
@@ -255,23 +280,27 @@ private fun SeccionEvidencias(
             Spacer(Modifier.width(6.dp))
             Text("Fotos de evidencia", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = AgroColors.Title, modifier = Modifier.weight(1f))
             Text(
-                when (guardadas) {
-                    0 -> "Ninguna"
-                    1 -> "1 guardada"
-                    else -> "$guardadas guardadas"
-                },
+                listOfNotNull(
+                    when (subidas) {
+                        0 -> if (pendientes.isEmpty()) "Ninguna" else null
+                        1 -> "1 subida"
+                        else -> "$subidas subidas"
+                    },
+                    pendientes.size.takeIf { it > 0 }?.let { "$it por enviar" },
+                ).joinToString(" · "),
                 fontSize = 11.sp,
-                color = AgroColors.TextMuted,
+                color = if (pendientes.isNotEmpty()) AgroColors.Warning else AgroColors.TextMuted,
             )
         }
 
-        if (locales.isNotEmpty() || e.subiendoFoto) {
+        if (locales.isNotEmpty() || pendientes.isNotEmpty() || e.subiendoFoto) {
             Spacer(Modifier.height(10.dp))
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 locales.forEach { Miniatura(it) }
+                pendientes.forEach { MiniaturaPendiente(it) }
                 if (e.subiendoFoto) {
                     Box(
                         modifier = Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).background(Color.White),
@@ -311,6 +340,38 @@ private fun Miniatura(bytes: ByteArray) {
         } else {
             Icon(Lucide.Image, contentDescription = null, tint = AgroColors.TextMuted, modifier = Modifier.size(20.dp))
         }
+    }
+}
+
+@Composable
+private fun MiniaturaPendiente(archivo: String) {
+    val bytes = remember(archivo) { leerArchivoLocal(archivo) }
+    Box(Modifier.size(64.dp)) {
+        if (bytes != null) Miniatura(bytes)
+        else Box(Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).background(Color.White))
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(4.dp)
+                .size(20.dp)
+                .clip(CircleShape)
+                .background(AgroColors.Warning),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Lucide.CloudUpload, contentDescription = "Por enviar", tint = Color.White, modifier = Modifier.size(12.dp))
+        }
+    }
+}
+
+@Composable
+private fun SinEnviar() {
+    Row(
+        modifier = Modifier.clip(CircleShape).background(AgroColors.WarningSoft).padding(horizontal = 8.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Lucide.CloudUpload, contentDescription = null, tint = AgroColors.Warning, modifier = Modifier.size(12.dp))
+        Spacer(Modifier.width(4.dp))
+        Text("Guardado sin enviar", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = AgroColors.Warning)
     }
 }
 

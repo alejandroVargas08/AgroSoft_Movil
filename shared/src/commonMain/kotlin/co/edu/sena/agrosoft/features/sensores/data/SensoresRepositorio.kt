@@ -1,6 +1,7 @@
 package co.edu.sena.agrosoft.features.sensores.data
 
 import co.edu.sena.agrosoft.core.network.ApiCliente
+import co.edu.sena.agrosoft.core.offline.CacheLocal
 import co.edu.sena.agrosoft.features.tareas.data.Resultado
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -79,11 +80,13 @@ data class AlertaSensor(
 
 class SensoresRepositorio(private val http: HttpClient = ApiCliente.http) {
 
-    suspend fun listar(): Resultado<List<Sensor>> = llamar { http.get("sensores") }
+    suspend fun listar(): Resultado<List<Sensor>> = CacheLocal.conCache<List<Sensor>>("sensores") { llamar { http.get("sensores") } }
 
-    suspend fun lecturas(sensorId: Int): Resultado<List<Lectura>> = llamar { http.get("sensor-lecturas/sensor/$sensorId") }
+    suspend fun lecturas(sensorId: Int): Resultado<List<Lectura>> =
+        CacheLocal.conCache<List<Lectura>>("lecturas:$sensorId") { llamar { http.get("sensor-lecturas/sensor/$sensorId") } }
 
-    suspend fun alertas(sensorId: Int): Resultado<List<AlertaSensor>> = llamar { http.get("sensor-alertas/sensor/$sensorId") }
+    suspend fun alertas(sensorId: Int): Resultado<List<AlertaSensor>> =
+        CacheLocal.conCache<List<AlertaSensor>>("alertas:$sensorId") { llamar { http.get("sensor-alertas/sensor/$sensorId") } }
 
     private suspend inline fun <reified T> llamar(bloque: suspend () -> HttpResponse): Resultado<T> = try {
         val r = bloque()

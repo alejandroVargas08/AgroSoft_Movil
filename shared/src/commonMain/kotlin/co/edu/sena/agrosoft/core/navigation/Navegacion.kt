@@ -26,6 +26,9 @@ enum class Pantalla(val principal: Boolean){
     DETALLE_ACTIVIDAD(false),
     NOTIFICACIONES(false),
     PERFIL(false),
+    WIKI_EPA(false),
+    DETALLE_EPA(false),
+    NOVEDADES(false),
     SOLO_WEB(false),
 }
 fun tituloDe(pantalla: Pantalla, rol:Rol, nombre: String): String =when (pantalla){
@@ -47,11 +50,16 @@ fun tituloDe(pantalla: Pantalla, rol:Rol, nombre: String): String =when (pantall
     Pantalla.DETALLE_ACTIVIDAD -> "Detalle de actividad"
     Pantalla.NOTIFICACIONES -> "Notificaciones"
     Pantalla.PERFIL -> "Perfil"
+    Pantalla.WIKI_EPA -> "Wiki EPA"
+    Pantalla.DETALLE_EPA -> "Wiki EPA"
+    Pantalla.NOVEDADES -> if (rol == Rol.APRENDIZ) "Mis novedades" else "Novedades"
     Pantalla.SOLO_WEB -> "AgroSoft web"
 }
 fun subtituloDe(pantalla: Pantalla, rol: Rol): String?= when (pantalla){
     Pantalla.INICIO -> rol.etiqueta
     Pantalla.AGROBOT -> "Tu asistente Agrícola con IA"
+    Pantalla.WIKI_EPA -> "Enfermedades, plagas y arvenses"
+    Pantalla.NOVEDADES -> if (rol == Rol.APRENDIZ) "Novedades que has reportado" else "Reportadas por tus aprendices"
     Pantalla.DETALLE_SENSOR -> "Conectada · Hace 2 min"
     else -> null
 }

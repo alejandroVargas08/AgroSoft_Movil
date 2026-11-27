@@ -120,8 +120,13 @@ internal fun CampoAcceso(
                     textStyle = TextStyle(fontSize = tamano, color = AgroColors.Text, letterSpacing = espaciado),
                     cursorBrush = SolidColor(AgroColors.Primary),
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = if (contrasena) KeyboardType.Password else teclado,
+                        keyboardType = when {
+                            contrasena -> KeyboardType.Password
+                            teclado == KeyboardType.Email -> KeyboardType.Text
+                            else -> teclado
+                        },
                         capitalization = if (!contrasena && teclado == KeyboardType.Text) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
+                        autoCorrectEnabled = if (contrasena || teclado == KeyboardType.Email) false else null,
                     ),
                     visualTransformation = if (contrasena && !visible) PasswordVisualTransformation() else VisualTransformation.None,
                     modifier = Modifier.fillMaxWidth(),

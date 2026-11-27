@@ -1,6 +1,7 @@
 package co.edu.sena.agrosoft.features.notificaciones.data
 
 import co.edu.sena.agrosoft.core.network.ApiCliente
+import co.edu.sena.agrosoft.core.offline.CacheLocal
 import co.edu.sena.agrosoft.features.tareas.data.Resultado
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -28,7 +29,8 @@ data class Notificacion(
 
 class NotificacionesRepositorio(private val http: HttpClient = ApiCliente.http) {
 
-    suspend fun listar(usuarioId: Int): Resultado<List<Notificacion>> = llamar { http.get("notificaciones/$usuarioId") }
+    suspend fun listar(usuarioId: Int): Resultado<List<Notificacion>> =
+        CacheLocal.conCache<List<Notificacion>>("notificaciones") { llamar { http.get("notificaciones/$usuarioId") } }
 
     suspend fun marcarLeida(id: Int): Resultado<Unit> = accion { http.patch("notificaciones/$id/leida") }
 
@@ -36,11 +38,15 @@ class NotificacionesRepositorio(private val http: HttpClient = ApiCliente.http) 
 
     private suspend inline fun <reified T> llamar(bloque: suspend () -> HttpResponse): Resultado<T> = try {
         val respuesta = bloque()
-        if (respuesta.status.isSuccess()) Resultado.Ok(respuesta.body<T>()) else Resultado.Falla(mensajeDe(respuesta))
+        when {
+            respuesta.status.isSuccess() -> Resultado.Ok(respuesta.body<T>())
+            respuesta.status.value in 502..504 -> Resultado.Falla("El servidor no responde. Revisa tu conexión.", sinConexion = true)
+            else -> Resultado.Falla(mensajeDe(respuesta))
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Resultado.Falla("No se pudo conectar con el servidor. Revisa tu conexión.")
+        Resultado.Falla("No se pudo conectar con el servidor. Revisa tu conexión.", sinConexion = true)
     }
 
     private suspend fun accion(bloque: suspend () -> HttpResponse): Resultado<Unit> = try {
@@ -49,7 +55,7 @@ class NotificacionesRepositorio(private val http: HttpClient = ApiCliente.http) 
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Resultado.Falla("No se pudo conectar con el servidor.")
+        Resultado.Falla("No se pudo conectar con el servidor.", sinConexion = true)
     }
 
     private suspend fun mensajeDe(respuesta: HttpResponse): String {

@@ -5,6 +5,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import co.edu.sena.agrosoft.core.offline.ColaPendientes
+import co.edu.sena.agrosoft.core.offline.Operacion
+import co.edu.sena.agrosoft.core.offline.Sincronizador
+import co.edu.sena.agrosoft.core.offline.TipoOperacion
 import co.edu.sena.agrosoft.features.admin.data.AdminRepositorio
 import co.edu.sena.agrosoft.features.admin.data.FichaResumen
 import co.edu.sena.agrosoft.features.admin.data.InsumoBajo
@@ -26,6 +30,7 @@ data class AdminEstado(
     val sensores: List<Sensor> = emptyList(),
     val procesandoId: Int? = null,
     val aviso: String? = null,
+    val avisoSinSenal: Boolean = false,
     val errorAccion: String? = null,
     val rechazando: UsuarioAdmin? = null,
     val motivo: String = "",
@@ -51,6 +56,22 @@ class AdminViewModel(
 
     private var cargandoAhora = false
 
+    init {
+        viewModelScope.launch {
+            Sincronizador.completado.collect { cargar() }
+        }
+        viewModelScope.launch {
+            Sincronizador.errores.collect { mensaje ->
+                estado = estado.copy(aviso = null, errorAccion = mensaje)
+            }
+        }
+    }
+
+    private fun sinDecididas(lista: List<UsuarioAdmin>): List<UsuarioAdmin> {
+        val decididas = ColaPendientes.objetivosDe(TipoOperacion.APROBAR_SOLICITUD, TipoOperacion.RECHAZAR_SOLICITUD)
+        return lista.filterNot { it.id in decididas }
+    }
+
     fun cargar() {
         if (cargandoAhora) return
         cargandoAhora = true
@@ -70,7 +91,7 @@ class AdminViewModel(
                         cargando = false,
                         error = (usuarios as? Resultado.Falla)?.mensaje.takeIf { solicitudes is Resultado.Falla },
                         usuarios = (usuarios as? Resultado.Ok)?.dato ?: estado.usuarios,
-                        solicitudes = (solicitudes as? Resultado.Ok)?.dato ?: estado.solicitudes,
+                        solicitudes = (solicitudes as? Resultado.Ok)?.dato?.let(::sinDecididas) ?: estado.solicitudes,
                         fichas = f.await() ?: estado.fichas,
                         insumos = i.await() ?: estado.insumos,
                         sensores = (se.await() as? Resultado.Ok)?.dato ?: estado.sensores,
@@ -85,15 +106,37 @@ class AdminViewModel(
     fun aprobar(u: UsuarioAdmin) {
         estado = estado.copy(procesandoId = u.id, aviso = null, errorAccion = null)
         viewModelScope.launch {
-            estado = when (val r = repositorio.aprobar(u.id)) {
-                is Resultado.Ok -> estado.copy(
-                    procesandoId = null,
-                    solicitudes = estado.solicitudes.filterNot { it.id == u.id },
-                    aviso = "${u.nombreCompleto} ya puede entrar a AgroSoft.",
-                )
-                is Resultado.Falla -> estado.copy(procesandoId = null, errorAccion = r.mensaje)
+            if (ColaPendientes.cantidad() > 0) {
+                guardarSinSenal(u, TipoOperacion.APROBAR_SOLICITUD, null)
+                return@launch
+            }
+            when (val r = repositorio.aprobar(u.id)) {
+                is Resultado.Ok -> {
+                    estado = estado.copy(
+                        procesandoId = null,
+                        solicitudes = estado.solicitudes.filterNot { it.id == u.id },
+                        aviso = "${u.nombreCompleto} ya puede entrar a AgroSoft.",
+                        avisoSinSenal = false,
+                    )
+                }
+                is Resultado.Falla -> if (r.sinConexion) guardarSinSenal(u, TipoOperacion.APROBAR_SOLICITUD, null) else {
+                    estado = estado.copy(procesandoId = null, errorAccion = r.mensaje)
+                }
             }
         }
+    }
+
+    private fun guardarSinSenal(u: UsuarioAdmin, tipo: TipoOperacion, motivo: String?) {
+        ColaPendientes.agregar(Operacion(id = ColaPendientes.nuevoId(), tipo = tipo, objetivoId = u.id, comentario = motivo))
+        val accion = if (tipo == TipoOperacion.APROBAR_SOLICITUD) "aprobación" else "rechazo"
+        estado = estado.copy(
+            procesandoId = null,
+            motivo = "",
+            solicitudes = estado.solicitudes.filterNot { it.id == u.id },
+            aviso = "Sin señal: el $accion de ${u.nombreCompleto} quedó guardado. Se enviará solo cuando vuelva el internet.",
+            avisoSinSenal = true,
+        )
+        Sincronizador.avisar()
     }
 
     fun pedirRechazo(u: UsuarioAdmin) {
@@ -114,14 +157,23 @@ class AdminViewModel(
         if (motivo.length < 3) return
         estado = estado.copy(procesandoId = u.id, rechazando = null)
         viewModelScope.launch {
-            estado = when (val r = repositorio.rechazar(u.id, motivo)) {
-                is Resultado.Ok -> estado.copy(
-                    procesandoId = null,
-                    motivo = "",
-                    solicitudes = estado.solicitudes.filterNot { it.id == u.id },
-                    aviso = "Se rechazó la solicitud de ${u.nombreCompleto}.",
-                )
-                is Resultado.Falla -> estado.copy(procesandoId = null, errorAccion = r.mensaje)
+            if (ColaPendientes.cantidad() > 0) {
+                guardarSinSenal(u, TipoOperacion.RECHAZAR_SOLICITUD, motivo)
+                return@launch
+            }
+            when (val r = repositorio.rechazar(u.id, motivo)) {
+                is Resultado.Ok -> {
+                    estado = estado.copy(
+                        procesandoId = null,
+                        motivo = "",
+                        solicitudes = estado.solicitudes.filterNot { it.id == u.id },
+                        aviso = "Se rechazó la solicitud de ${u.nombreCompleto}.",
+                        avisoSinSenal = false,
+                    )
+                }
+                is Resultado.Falla -> if (r.sinConexion) guardarSinSenal(u, TipoOperacion.RECHAZAR_SOLICITUD, motivo) else {
+                    estado = estado.copy(procesandoId = null, errorAccion = r.mensaje)
+                }
             }
         }
     }

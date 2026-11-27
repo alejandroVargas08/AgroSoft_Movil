@@ -17,20 +17,36 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import co.edu.sena.agrosoft.core.offline.Red
+import co.edu.sena.agrosoft.core.push.RegistroPush
 import co.edu.sena.agrosoft.core.theme.AgroColors
 import co.edu.sena.agrosoft.core.ui.Tarjeta
 import co.edu.sena.agrosoft.core.util.Fechas
 import co.edu.sena.agrosoft.features.admin.data.UsuarioAdmin
 import com.composables.icons.lucide.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 
 @Composable
 fun SolicitudesScreen(vm: AdminViewModel) {
     val e = vm.estado
 
-    LaunchedEffect(Unit) { vm.cargar() }
+    LaunchedEffect(Unit) {
+        vm.cargar()
+        launch { RegistroPush.llegadas.collect { vm.cargar() } }
+        launch { Red.enLinea.drop(1).collect { if (it) vm.cargar() } }
+        while (true) {
+            delay(5_000)
+            vm.cargar()
+        }
+    }
 
     Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
-        e.aviso?.let { Banda(it, AgroColors.SuccessSoft, AgroColors.Primary) }
+        e.aviso?.let {
+            if (e.avisoSinSenal) Banda(it, AgroColors.WarningSoft, AgroColors.Warning)
+            else Banda(it, AgroColors.SuccessSoft, AgroColors.Primary)
+        }
         e.errorAccion?.let { Banda(it, AgroColors.ErrorSoft, AgroColors.Error) }
 
         when {

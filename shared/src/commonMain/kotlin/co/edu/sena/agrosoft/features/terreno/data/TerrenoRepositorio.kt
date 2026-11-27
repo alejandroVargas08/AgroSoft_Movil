@@ -1,6 +1,7 @@
 package co.edu.sena.agrosoft.features.terreno.data
 
 import co.edu.sena.agrosoft.core.network.ApiCliente
+import co.edu.sena.agrosoft.core.offline.CacheLocal
 import co.edu.sena.agrosoft.features.tareas.data.Resultado
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -168,20 +169,23 @@ private data class SolicitudAnalisis(val usarIa: Boolean)
 
 class TerrenoRepositorio(private val http: HttpClient = ApiCliente.http) {
 
-    suspend fun vuelos(): Resultado<List<Vuelo>> = llamar { http.get("vuelos") }
+    suspend fun vuelos(): Resultado<List<Vuelo>> = CacheLocal.conCache<List<Vuelo>>("vuelos") { llamar { http.get("vuelos") } }
 
-    suspend fun lotes(): List<Lote>? = opcional { http.get("territorio/lotes") }
+    suspend fun lotes(): List<Lote>? = CacheLocal.opcionalConCache<List<Lote>>("lotes") { opcional { http.get("territorio/lotes") } }
 
-    suspend fun drones(): List<Dron>? = opcional { http.get("drones") }
+    suspend fun drones(): List<Dron>? = CacheLocal.opcionalConCache<List<Dron>>("drones") { opcional { http.get("drones") } }
 
-    suspend fun capturas(vueloId: Int): Resultado<List<Captura>> = llamar { http.get("vuelos/$vueloId/capturas") }
+    suspend fun capturas(vueloId: Int): Resultado<List<Captura>> =
+        CacheLocal.conCache<List<Captura>>("capturas:$vueloId") { llamar { http.get("vuelos/$vueloId/capturas") } }
 
-    suspend fun analisis(vueloId: Int): Resultado<List<Analisis>> = llamar { http.get("vuelos/$vueloId/analisis") }
+    suspend fun analisis(vueloId: Int): Resultado<List<Analisis>> =
+        CacheLocal.conCache<List<Analisis>>("analisis:$vueloId") { llamar { http.get("vuelos/$vueloId/analisis") } }
 
-    suspend fun permisos(): List<String> = opcional<MiAcceso> { http.get("mi-acceso") }?.permisos ?: emptyList()
+    suspend fun permisos(): List<String> =
+        CacheLocal.opcionalConCache<List<String>>("permisos") { opcional<MiAcceso> { http.get("mi-acceso") }?.permisos } ?: emptyList()
 
     suspend fun sublotes(loteId: Int): Resultado<List<SubLote>> =
-        llamar(PROHIBIDO_LOTES) { http.get("territorio/sublotes/por-lote/$loteId") }
+        CacheLocal.conCache<List<SubLote>>("sublotes:$loteId") { llamar(PROHIBIDO_LOTES) { http.get("territorio/sublotes/por-lote/$loteId") } }
 
     suspend fun actualizarLote(id: Int, datos: ActualizarTerreno): Resultado<Lote> =
         llamar(PROHIBIDO_EDITAR) { http.patch("territorio/lotes/$id") { setBody(datos) } }

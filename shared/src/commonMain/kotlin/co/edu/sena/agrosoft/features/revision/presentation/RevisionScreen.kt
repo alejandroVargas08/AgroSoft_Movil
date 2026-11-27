@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import co.edu.sena.agrosoft.core.offline.Red
 import co.edu.sena.agrosoft.core.push.RegistroPush
 import co.edu.sena.agrosoft.core.theme.AgroColors
 import co.edu.sena.agrosoft.core.ui.Tarjeta
@@ -39,6 +40,7 @@ import co.edu.sena.agrosoft.features.revision.data.Entrega
 import coil3.compose.AsyncImage
 import com.composables.icons.lucide.*
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 @Composable
@@ -48,8 +50,9 @@ fun RevisionScreen(sesionId: Int) {
     LaunchedEffect(Unit) {
         vm.cargar()
         launch { RegistroPush.llegadas.collect { vm.refrescar() } }
+        launch { Red.enLinea.drop(1).collect { if (it) vm.refrescar() } }
         while (true) {
-            delay(15_000)
+            delay(5_000)
             vm.refrescar()
         }
     }
@@ -68,8 +71,14 @@ fun RevisionScreen(sesionId: Int) {
             Spacer(Modifier.height(12.dp))
         }
 
+        e.errorSincronizacion?.let {
+            Mensaje(it, AgroColors.Error, AgroColors.ErrorSoft, Lucide.CircleAlert)
+            Spacer(Modifier.height(12.dp))
+        }
+
         e.aviso?.let {
-            Mensaje(it, AgroColors.PrimaryDark, AgroColors.SuccessSoft, Lucide.CircleCheck)
+            if (e.avisoSinSenal) Mensaje(it, AgroColors.Warning, AgroColors.WarningSoft, Lucide.WifiOff)
+            else Mensaje(it, AgroColors.PrimaryDark, AgroColors.SuccessSoft, Lucide.CircleCheck)
             Spacer(Modifier.height(12.dp))
         }
 

@@ -1,6 +1,7 @@
 package co.edu.sena.agrosoft.features.inicio.data
 
 import co.edu.sena.agrosoft.core.network.ApiCliente
+import co.edu.sena.agrosoft.core.offline.CacheLocal
 import co.edu.sena.agrosoft.features.tareas.data.Resultado
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -53,6 +54,7 @@ data class SensorEstado(
         }
 }
 
+@Serializable
 data class DatosInicioInstructor(
     val aprendices: List<AprendizResumen>,
     val novedadesPendientes: Int?,
@@ -61,7 +63,10 @@ data class DatosInicioInstructor(
 
 class InicioInstructorRepositorio(private val http: HttpClient = ApiCliente.http) {
 
-    suspend fun cargar(): Resultado<DatosInicioInstructor> = try {
+    suspend fun cargar(): Resultado<DatosInicioInstructor> =
+        CacheLocal.conCache<DatosInicioInstructor>("inicio-instructor") { cargarRemoto() }
+
+    private suspend fun cargarRemoto(): Resultado<DatosInicioInstructor> = try {
         coroutineScope {
             val resumen = async { http.get("aprendices/resumen") }
             val novedades = async { opcional { http.get("novedades") { parameter("estado", "pendiente") } } }
@@ -86,7 +91,7 @@ class InicioInstructorRepositorio(private val http: HttpClient = ApiCliente.http
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Resultado.Falla("No se pudo conectar con el servidor. Revisa tu conexión.")
+        Resultado.Falla("No se pudo conectar con el servidor. Revisa tu conexión.", sinConexion = true)
     }
 
     private suspend fun opcional(bloque: suspend () -> HttpResponse): HttpResponse? = try {

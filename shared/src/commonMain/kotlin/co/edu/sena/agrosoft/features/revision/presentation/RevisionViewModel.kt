@@ -5,6 +5,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import co.edu.sena.agrosoft.core.offline.ColaPendientes
+import co.edu.sena.agrosoft.core.offline.Operacion
+import co.edu.sena.agrosoft.core.offline.Sincronizador
+import co.edu.sena.agrosoft.core.offline.TipoOperacion
 import co.edu.sena.agrosoft.core.util.Fechas
 import co.edu.sena.agrosoft.features.revision.data.Entrega
 import co.edu.sena.agrosoft.features.revision.data.RevisionRepositorio
@@ -23,7 +27,9 @@ data class RevisionEstado(
     val comentario: String = "",
     val procesando: Boolean = false,
     val aviso: String? = null,
+    val avisoSinSenal: Boolean = false,
     val errorAccion: String? = null,
+    val errorSincronizacion: String? = null,
     val fotos: Map<Int, List<String>> = emptyMap(),
 )
 
@@ -35,28 +41,44 @@ class RevisionViewModel(
     var estado by mutableStateOf(RevisionEstado())
         private set
 
+    init {
+        viewModelScope.launch {
+            Sincronizador.completado.collect { refrescar() }
+        }
+        viewModelScope.launch {
+            Sincronizador.errores.collect { mensaje ->
+                estado = estado.copy(aviso = null, errorSincronizacion = mensaje)
+            }
+        }
+    }
+
+    private fun sinDecididas(lista: List<Entrega>): List<Entrega> {
+        val decididas = ColaPendientes.objetivosDe(TipoOperacion.APROBAR_ENTREGA, TipoOperacion.DEVOLVER_ENTREGA)
+        return lista.filterNot { it.id in decididas }
+            .sortedBy { Fechas.instante(it.entregadaEn)?.toEpochMilliseconds() ?: 0L }
+    }
+
     fun cargar() {
-        estado = estado.copy(cargando = true, error = null)
+        estado = estado.copy(cargando = estado.entregas.isEmpty(), error = null)
         viewModelScope.launch {
             estado = when (val r = repositorio.porRevisar()) {
-                is Resultado.Ok -> estado.copy(
-                    cargando = false,
-                    entregas = r.dato.sortedBy { Fechas.instante(it.entregadaEn)?.toEpochMilliseconds() ?: 0L },
-                )
+                is Resultado.Ok -> estado.copy(cargando = false, error = null, entregas = sinDecididas(r.dato))
                 is Resultado.Falla -> estado.copy(cargando = false, error = r.mensaje)
             }
         }
     }
 
     fun refrescar() {
-        if (estado.procesando || estado.cargando) return
+        if (estado.procesando || estado.decision != null) return
         viewModelScope.launch {
             val r = repositorio.porRevisar()
             if (r is Resultado.Ok) {
-                val ids = r.dato.map { it.id }.toSet()
+                val lista = sinDecididas(r.dato)
+                val ids = lista.map { it.id }.toSet()
                 estado = estado.copy(
+                    cargando = false,
                     error = null,
-                    entregas = r.dato.sortedBy { Fechas.instante(it.entregadaEn)?.toEpochMilliseconds() ?: 0L },
+                    entregas = lista,
                     abierta = estado.abierta?.takeIf { it in ids },
                 )
             }
@@ -71,6 +93,7 @@ class RevisionViewModel(
             comentario = "",
             aviso = null,
             errorAccion = null,
+            errorSincronizacion = null,
         )
         if (abriendo) {
             estado.entregas.firstOrNull { it.id == id }?.actividad?.id?.let(::cargarFotos)
@@ -98,24 +121,55 @@ class RevisionViewModel(
             return
         }
         estado = estado.copy(procesando = true, errorAccion = null)
+        val nombre = entrega.aprendiz?.nombre ?: "el aprendiz"
         viewModelScope.launch {
+            if (ColaPendientes.cantidad() > 0) {
+                guardarSinSenal(entrega, decision, comentario, nombre)
+                return@launch
+            }
             val r = when (decision) {
                 Decision.APROBAR -> repositorio.aprobar(entrega.id, comentario)
                 Decision.DEVOLVER -> repositorio.devolver(entrega.id, comentario)
             }
-            val nombre = entrega.aprendiz?.nombre ?: "el aprendiz"
-            estado = when (r) {
-                is Resultado.Ok -> estado.copy(
-                    procesando = false,
-                    entregas = estado.entregas.filterNot { it.id == entrega.id },
-                    abierta = null,
-                    decision = null,
-                    comentario = "",
-                    aviso = if (decision == Decision.APROBAR) "Tarea de $nombre aprobada." else "Tarea devuelta a $nombre.",
-                )
-                is Resultado.Falla -> estado.copy(procesando = false, errorAccion = r.mensaje)
+            when (r) {
+                is Resultado.Ok -> {
+                    estado = estado.copy(
+                        procesando = false,
+                        entregas = estado.entregas.filterNot { it.id == entrega.id },
+                        abierta = null,
+                        decision = null,
+                        comentario = "",
+                        aviso = if (decision == Decision.APROBAR) "Tarea de $nombre aprobada." else "Tarea devuelta a $nombre.",
+                        avisoSinSenal = false,
+                    )
+                }
+                is Resultado.Falla -> if (r.sinConexion) guardarSinSenal(entrega, decision, comentario, nombre) else {
+                    estado = estado.copy(procesando = false, errorAccion = r.mensaje)
+                }
             }
         }
+    }
+
+    private fun guardarSinSenal(entrega: Entrega, decision: Decision, comentario: String, nombre: String) {
+        ColaPendientes.agregar(
+            Operacion(
+                id = ColaPendientes.nuevoId(),
+                tipo = if (decision == Decision.APROBAR) TipoOperacion.APROBAR_ENTREGA else TipoOperacion.DEVOLVER_ENTREGA,
+                objetivoId = entrega.id,
+                comentario = comentario.ifBlank { null },
+            )
+        )
+        val accion = if (decision == Decision.APROBAR) "aprobación" else "devolución"
+        estado = estado.copy(
+            procesando = false,
+            entregas = estado.entregas.filterNot { it.id == entrega.id },
+            abierta = null,
+            decision = null,
+            comentario = "",
+            aviso = "Sin señal: la $accion de la tarea de $nombre quedó guardada. Se enviará sola cuando vuelva el internet.",
+            avisoSinSenal = true,
+        )
+        Sincronizador.avisar()
     }
 
     private fun cargarFotos(actividadId: Int) {

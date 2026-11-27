@@ -1,6 +1,7 @@
 package co.edu.sena.agrosoft.features.tareas.data
 
 import co.edu.sena.agrosoft.core.network.ApiCliente
+import co.edu.sena.agrosoft.core.offline.CacheLocal
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.forms.formData
@@ -30,7 +31,7 @@ class EvidenciasRepositorio(
 ) {
 
     suspend fun listar(actividadId: Int): Resultado<List<Evidencia>> =
-        llamar { http.get("actividades/$actividadId/evidencias") }
+        CacheLocal.conCache<List<Evidencia>>("evidencias:$actividadId") { llamar { http.get("actividades/$actividadId/evidencias") } }
 
     suspend fun subirFoto(actividadId: Int, jpeg: ByteArray, descripcion: String? = null): Resultado<Evidencia> = llamar {
         subidas.submitFormWithBinaryData(
@@ -51,11 +52,15 @@ class EvidenciasRepositorio(
 
     private suspend inline fun <reified T> llamar(bloque: suspend () -> HttpResponse): Resultado<T> = try {
         val respuesta = bloque()
-        if (respuesta.status.isSuccess()) Resultado.Ok(respuesta.body<T>()) else Resultado.Falla(mensajeDe(respuesta))
+        when {
+            respuesta.status.isSuccess() -> Resultado.Ok(respuesta.body<T>())
+            respuesta.status.value in 502..504 -> Resultado.Falla("El servidor no responde. Revisa tu conexión.", sinConexion = true)
+            else -> Resultado.Falla(mensajeDe(respuesta))
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Resultado.Falla("No se pudo subir la foto. Revisa tu conexión.")
+        Resultado.Falla("No se pudo subir la foto. Revisa tu conexión.", sinConexion = true)
     }
 
     private suspend fun mensajeDe(respuesta: HttpResponse): String {

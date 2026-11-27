@@ -19,6 +19,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.cancellation.CancellationException
 
 @Serializable
@@ -80,7 +81,7 @@ class AuthRepositorio(private val http: HttpClient = ApiCliente.http) {
         ApiCliente.token = token
 
         return try {
-            val respuesta = http.get("mi-acceso")
+            val respuesta = withTimeoutOrNull(5_000) { http.get("mi-acceso") } ?: return guardada
             when {
                 respuesta.status == HttpStatusCode.Unauthorized -> {
                     cerrarSesion()

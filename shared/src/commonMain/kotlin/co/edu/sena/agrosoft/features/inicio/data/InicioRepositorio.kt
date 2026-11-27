@@ -1,6 +1,7 @@
 package co.edu.sena.agrosoft.features.inicio.data
 
 import co.edu.sena.agrosoft.core.network.ApiCliente
+import co.edu.sena.agrosoft.core.offline.CacheLocal
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -91,10 +92,14 @@ class InicioRepositorio(private val http: HttpClient = ApiCliente.http) {
 
     private suspend inline fun <reified T> obtener(ruta: String): T? = try {
         val respuesta = http.get(ruta)
-        if (respuesta.status.isSuccess()) respuesta.body<T>() else null
+        when {
+            respuesta.status.isSuccess() -> respuesta.body<T>().also { CacheLocal.guardar("inicio:$ruta", it) }
+            respuesta.status.value in 502..504 -> CacheLocal.leer<T>("inicio:$ruta")
+            else -> null
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        null
+        CacheLocal.leer<T>("inicio:$ruta")
     }
 }

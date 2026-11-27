@@ -1,6 +1,7 @@
 package co.edu.sena.agrosoft.features.revision.data
 
 import co.edu.sena.agrosoft.core.network.ApiCliente
+import co.edu.sena.agrosoft.core.offline.CacheLocal
 import co.edu.sena.agrosoft.features.tareas.data.Resultado
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -46,7 +47,8 @@ private data class ComentarioPeticion(val comentario: String? = null)
 
 class RevisionRepositorio(private val http: HttpClient = ApiCliente.http) {
 
-    suspend fun porRevisar(): Resultado<List<Entrega>> = llamar { http.get("asignaciones/por-revisar") }
+    suspend fun porRevisar(): Resultado<List<Entrega>> =
+        CacheLocal.conCache<List<Entrega>>("por-revisar") { llamar { http.get("asignaciones/por-revisar") } }
 
     suspend fun aprobar(id: Int, comentario: String): Resultado<Entrega> = llamar {
         http.patch("asignaciones/$id/aprobar") { setBody(ComentarioPeticion(comentario.ifBlank { null })) }
@@ -58,11 +60,15 @@ class RevisionRepositorio(private val http: HttpClient = ApiCliente.http) {
 
     private suspend inline fun <reified T> llamar(bloque: suspend () -> HttpResponse): Resultado<T> = try {
         val respuesta = bloque()
-        if (respuesta.status.isSuccess()) Resultado.Ok(respuesta.body<T>()) else Resultado.Falla(mensajeDe(respuesta))
+        when {
+            respuesta.status.isSuccess() -> Resultado.Ok(respuesta.body<T>())
+            respuesta.status.value in 502..504 -> Resultado.Falla("El servidor no responde. Revisa tu conexión.", sinConexion = true)
+            else -> Resultado.Falla(mensajeDe(respuesta))
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Resultado.Falla("No se pudo conectar con el servidor. Revisa tu conexión.")
+        Resultado.Falla("No se pudo conectar con el servidor. Revisa tu conexión.", sinConexion = true)
     }
 
     private suspend fun mensajeDe(respuesta: HttpResponse): String {

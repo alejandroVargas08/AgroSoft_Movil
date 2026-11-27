@@ -1,6 +1,7 @@
 package co.edu.sena.agrosoft.features.actividades.data
 
 import co.edu.sena.agrosoft.core.network.ApiCliente
+import co.edu.sena.agrosoft.core.offline.CacheLocal
 import co.edu.sena.agrosoft.features.inicio.data.AprendizResumen
 import co.edu.sena.agrosoft.features.tareas.data.Resultado
 import co.edu.sena.agrosoft.features.terreno.data.Lote
@@ -99,16 +100,19 @@ private data class EstadoDto(val estado: String)
 
 class ActividadesRepositorio(private val http: HttpClient = ApiCliente.http) {
 
-    suspend fun listar(): Resultado<List<Actividad>> = llamar { http.get("actividades") }
+    suspend fun listar(): Resultado<List<Actividad>> =
+        CacheLocal.conCache<List<Actividad>>("actividades") { llamar { http.get("actividades") } }
 
     suspend fun asignaciones(actividadId: Int): Resultado<List<AsignacionActividad>> =
-        llamar { http.get("actividades/$actividadId/asignaciones") }
+        CacheLocal.conCache<List<AsignacionActividad>>("asignaciones:$actividadId") { llamar { http.get("actividades/$actividadId/asignaciones") } }
 
-    suspend fun lotes(): List<Lote>? = opcional { http.get("territorio/lotes") }
+    suspend fun lotes(): List<Lote>? = CacheLocal.opcionalConCache<List<Lote>>("lotes") { opcional { http.get("territorio/lotes") } }
 
-    suspend fun cultivos(loteId: Int): Resultado<List<Cultivo>> = llamar { http.get("cultivos") { parameter("loteId", loteId) } }
+    suspend fun cultivos(loteId: Int): Resultado<List<Cultivo>> =
+        CacheLocal.conCache<List<Cultivo>>("cultivos:$loteId") { llamar { http.get("cultivos") { parameter("loteId", loteId) } } }
 
-    suspend fun aprendices(): List<AprendizResumen>? = opcional { http.get("aprendices/resumen") }
+    suspend fun aprendices(): List<AprendizResumen>? =
+        CacheLocal.opcionalConCache<List<AprendizResumen>>("aprendices") { opcional { http.get("aprendices/resumen") } }
 
     suspend fun crear(
         nombre: String,

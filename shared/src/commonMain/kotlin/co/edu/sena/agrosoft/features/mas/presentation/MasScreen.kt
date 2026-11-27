@@ -75,11 +75,11 @@ fun MasScreen(
         if (sesion.rol == Rol.ADMINISTRADOR) add(OpcionMas("Terreno", "Estudios y vuelos", Lucide.Map, Pantalla.TERRENO))
         if (sesion.rol == Rol.INSTRUCTOR) add(OpcionMas("Actividades", "Tareas que has asignado", Lucide.ClipboardCheck, Pantalla.ACTIVIDADES))
         when (sesion.rol) {
-            Rol.APRENDIZ -> add(OpcionMas("Mis novedades", textoNovedades, Lucide.TriangleAlert, Pantalla.SOLO_WEB))
-            Rol.INSTRUCTOR -> add(OpcionMas("Novedades", textoNovedades, Lucide.TriangleAlert, Pantalla.SOLO_WEB))
+            Rol.APRENDIZ -> add(OpcionMas("Mis novedades", textoNovedades, Lucide.TriangleAlert, Pantalla.NOVEDADES))
+            Rol.INSTRUCTOR -> add(OpcionMas("Novedades", textoNovedades, Lucide.TriangleAlert, Pantalla.NOVEDADES))
             Rol.ADMINISTRADOR -> add(OpcionMas("Usuarios", "Gestión rápida", Lucide.Users, Pantalla.SOLO_WEB))
         }
-        add(OpcionMas("Wiki EPA", "Plagas y enfermedades", Lucide.Leaf, Pantalla.SOLO_WEB))
+        add(OpcionMas("Wiki EPA", "Plagas y enfermedades", Lucide.Leaf, Pantalla.WIKI_EPA))
         add(OpcionMas("Perfil", sesion.nombreCompleto, Lucide.User, Pantalla.PERFIL))
         add(OpcionMas("Configuración", "Notificaciones y tema", Lucide.Settings, Pantalla.SOLO_WEB))
     }

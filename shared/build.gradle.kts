@@ -19,6 +19,9 @@ val generarEntorno = tasks.register("generarEntorno") {
         if (env.exists()) env.inputStream().use { valores.load(it) }
         var apiUrl = valores.getProperty("API_URL")?.trim()?.trim('"') ?: "http://localhost:3000/api/"
         if (!apiUrl.endsWith("/")) apiUrl += "/"
+        val porDefecto = Regex("^(https?://[^/:]+)").find(apiUrl)?.groupValues?.get(1)?.let { "$it:5173/" } ?: "http://localhost:5173/"
+        var webUrl = valores.getProperty("WEB_URL")?.trim()?.trim('"')?.takeIf { it.isNotEmpty() } ?: porDefecto
+        if (!webUrl.endsWith("/")) webUrl += "/"
         val destino = salida.get().file("co/edu/sena/agrosoft/Entorno.kt").asFile
         destino.parentFile.mkdirs()
         destino.writeText(
@@ -27,6 +30,7 @@ val generarEntorno = tasks.register("generarEntorno") {
             |
             |object Entorno {
             |    const val API_URL: String = "$apiUrl"
+            |    const val WEB_URL: String = "$webUrl"
             |}
             |""".trimMargin()
         )

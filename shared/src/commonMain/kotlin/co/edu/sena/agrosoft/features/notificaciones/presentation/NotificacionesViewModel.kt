@@ -6,6 +6,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.edu.sena.agrosoft.core.navigation.Rol
+import co.edu.sena.agrosoft.core.offline.CacheLocal
+import co.edu.sena.agrosoft.core.push.RegistroPush
 import co.edu.sena.agrosoft.core.util.Fechas
 import co.edu.sena.agrosoft.features.notificaciones.data.Notificacion
 import co.edu.sena.agrosoft.features.notificaciones.data.NotificacionesRepositorio
@@ -40,18 +42,26 @@ class NotificacionesViewModel(
         private set
 
     private var refrescando = false
+    private var conocidas: Set<Int>? = null
 
-    fun refrescar() {
+    fun refrescar(contar: Boolean = true) {
         if (refrescando) return
         refrescando = true
         estado = estado.copy(cargando = estado.notificaciones.isEmpty(), error = null)
         viewModelScope.launch {
             try {
-                val (notificaciones, pendientes) = coroutineScope {
+                val (notificaciones, contados) = coroutineScope {
                     val n = async { repositorio.listar(usuarioId) }
-                    val p = async { contarPendientes() }
+                    val p = async { if (contar) contarPendientes() else null }
                     n.await() to p.await()
                 }
+                var llegaronNuevas = false
+                if (notificaciones is Resultado.Ok) {
+                    val ids = notificaciones.dato.map { it.id }.toSet()
+                    llegaronNuevas = conocidas?.let { (ids - it).isNotEmpty() } ?: false
+                    conocidas = ids
+                }
+                val pendientes = contados
                 estado = when (notificaciones) {
                     is Resultado.Ok -> estado.copy(
                         cargando = false,
@@ -66,6 +76,10 @@ class NotificacionesViewModel(
                         pendientesTrabajo = pendientes ?: estado.pendientesTrabajo,
                     )
                 }
+                if (llegaronNuevas) {
+                    RegistroPush.avisarLlegada()
+                    if (contados == null) contarPendientes()?.let { estado = estado.copy(pendientesTrabajo = it) }
+                }
             } finally {
                 refrescando = false
             }
@@ -75,6 +89,7 @@ class NotificacionesViewModel(
     fun marcarLeida(id: Int) {
         if (estado.notificaciones.none { it.id == id && !it.leida }) return
         estado = estado.copy(notificaciones = estado.notificaciones.map { if (it.id == id) it.copy(leida = true) else it })
+        CacheLocal.guardar("notificaciones", estado.notificaciones)
         viewModelScope.launch { repositorio.marcarLeida(id) }
     }
 
@@ -82,11 +97,13 @@ class NotificacionesViewModel(
         val ids = estado.notificaciones.filter { !it.leida }.map { it.id }
         if (ids.isEmpty()) return
         estado = estado.copy(notificaciones = estado.notificaciones.map { it.copy(leida = true) })
+        CacheLocal.guardar("notificaciones", estado.notificaciones)
         viewModelScope.launch { ids.forEach { repositorio.marcarLeida(it) } }
     }
 
     fun eliminar(id: Int) {
         estado = estado.copy(notificaciones = estado.notificaciones.filterNot { it.id == id })
+        CacheLocal.guardar("notificaciones", estado.notificaciones)
         viewModelScope.launch { repositorio.eliminar(id) }
     }
 
