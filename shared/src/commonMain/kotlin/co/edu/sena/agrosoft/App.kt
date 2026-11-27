@@ -27,7 +27,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -51,6 +53,7 @@ import co.edu.sena.agrosoft.core.ui.SoloWeb
 import co.edu.sena.agrosoft.core.ui.BannerConexion
 import co.edu.sena.agrosoft.core.ui.BarraInferiorCristal
 import co.edu.sena.agrosoft.core.ui.BarraSuperior
+import co.edu.sena.agrosoft.core.ui.esIos
 import co.edu.sena.agrosoft.core.ui.ContenedorVolver
 import co.edu.sena.agrosoft.core.ui.Tarjeta
 import co.edu.sena.agrosoft.core.ui.rememberGestoVolver
@@ -447,75 +450,104 @@ private fun AppPrincipal(
     val gesto = rememberGestoVolver(accionVolver)
     val progreso = gesto.progreso
 
+    val espacioBarra = if (esIos) 110.dp else 96.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     @Composable
     fun Capa(p: Pantalla, esActual: Boolean, modifier: Modifier) {
         val base = !esActual && p == pantalla
-        Column(
+        val densidad = LocalDensity.current
+        var altoCabecera by remember { mutableStateOf(72.dp) }
+        Box(
             modifier = modifier
                 .fillMaxSize()
-                .background(AgroColors.Background)
-                .then(if (esActual) Modifier.hazeSource(hazeState) else Modifier)
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
+                .background(AgroColors.Background),
         ) {
-            Spacer(Modifier.height(8.dp))
-            BarraSuperior(
-                titulo = if (esActual) titulo else tituloDe(p, sesion.rol, sesion.nombre),
-                subtitulo = if (esActual) subtitulo else subtituloDe(p, sesion.rol),
-                esInicio = p == Pantalla.INICIO,
-                iniciales = sesion.iniciales,
-                notificaciones = avisos.estado.noLeidas,
-                onVolver = if (esActual) accionVolver else if (p.principal && (base || p != Pantalla.AGROBOT || !agrobot.estado.abierta)) null else ({}),
-                onAcciones = {
-                    when (sesion.rol) {
-                        Rol.INSTRUCTOR -> {
-                            actividades.nuevaTarea()
-                            if (pantalla != Pantalla.ACTIVIDADES) navegador.ir(Pantalla.ACTIVIDADES)
-                        }
-                        Rol.ADMINISTRADOR -> navegador.cambiarPestana(Pantalla.TRABAJO)
-                        Rol.APRENDIZ -> navegador.cambiarPestana(Pantalla.TRABAJO)
-                    }
-                },
-                onCampana = { navegador.ir(Pantalla.NOTIFICACIONES) },
-                onAvatar = { navegador.ir(Pantalla.PERFIL) },
-            )
-
-            if (esActual) BannerConexion(enLinea = enLinea, porEnviar = porEnviar, enviando = enviando)
-
-            if (p == Pantalla.AGROBOT) {
-                AgroBotScreen(
-                    vm = agrobot,
-                    nombre = sesion.nombre,
-                    rol = sesion.rol,
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    mostrarChat = if (base) false else agrobot.estado.abierta,
-                    cargarAlEntrar = esActual,
-                )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .imePadding()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp)
-                        .padding(bottom = if (p.principal && !tecladoAbierto) 110.dp else 24.dp),
-                ) {
-                    Contenido(
-                        pantalla = p,
-                        sesion = sesion,
-                        navegador = navegador,
-                        avisos = avisos,
-                        sensores = sensores,
-                        terreno = terreno,
-                        actividades = actividades,
-                        admin = admin,
-                        wiki = wiki,
-                        abrirSensor = abrirSensor,
-                        onSesionActualizada = onSesionActualizada,
-                        onCerrarSesion = onCerrarSesion,
-                        mostrarCreacion = !base,
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .then(if (esActual) Modifier.hazeSource(hazeState) else Modifier)
+                    .background(AgroColors.Background)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+            ) {
+                if (p == Pantalla.AGROBOT) {
+                    AgroBotScreen(
+                        vm = agrobot,
+                        nombre = sesion.nombre,
+                        rol = sesion.rol,
+                        modifier = Modifier.weight(1f).fillMaxWidth().padding(top = altoCabecera),
+                        mostrarChat = if (base) false else agrobot.estado.abierta,
+                        cargarAlEntrar = esActual,
                     )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .imePadding()
+                            .verticalScroll(rememberScrollState())
+                            .padding(top = altoCabecera)
+                            .padding(horizontal = 16.dp)
+                            .padding(bottom = if (p.principal && !tecladoAbierto) espacioBarra else 24.dp),
+                    ) {
+                        Contenido(
+                            pantalla = p,
+                            sesion = sesion,
+                            navegador = navegador,
+                            avisos = avisos,
+                            sensores = sensores,
+                            terreno = terreno,
+                            actividades = actividades,
+                            admin = admin,
+                            wiki = wiki,
+                            abrirSensor = abrirSensor,
+                            onSesionActualizada = onSesionActualizada,
+                            onCerrarSesion = onCerrarSesion,
+                            mostrarCreacion = !base,
+                        )
+                    }
                 }
+            }
+
+            Column(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .onSizeChanged { altoCabecera = with(densidad) { it.height.toDp() } }
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                AgroColors.Background,
+                                AgroColors.Background.copy(alpha = 0.75f),
+                                AgroColors.Background.copy(alpha = 0f),
+                            ),
+                        ),
+                    )
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
+            ) {
+                Spacer(Modifier.height(8.dp))
+                BarraSuperior(
+                    titulo = if (esActual) titulo else tituloDe(p, sesion.rol, sesion.nombre),
+                    subtitulo = if (esActual) subtitulo else subtituloDe(p, sesion.rol),
+                    esInicio = p == Pantalla.INICIO,
+                    iniciales = sesion.iniciales,
+                    notificaciones = avisos.estado.noLeidas,
+                    onVolver = if (esActual) accionVolver else if (p.principal && (base || p != Pantalla.AGROBOT || !agrobot.estado.abierta)) null else ({}),
+                    onAcciones = {
+                        when (sesion.rol) {
+                            Rol.INSTRUCTOR -> {
+                                actividades.nuevaTarea()
+                                if (pantalla != Pantalla.ACTIVIDADES) navegador.ir(Pantalla.ACTIVIDADES)
+                            }
+                            Rol.ADMINISTRADOR -> navegador.cambiarPestana(Pantalla.TRABAJO)
+                            Rol.APRENDIZ -> navegador.cambiarPestana(Pantalla.TRABAJO)
+                        }
+                    },
+                    onCampana = { navegador.ir(Pantalla.NOTIFICACIONES) },
+                    onAvatar = { navegador.ir(Pantalla.PERFIL) },
+                    hazeState = if (esActual) hazeState else null,
+                )
+
+                if (esActual) BannerConexion(enLinea = enLinea, porEnviar = porEnviar, enviando = enviando)
             }
         }
     }
@@ -567,8 +599,6 @@ private fun AppPrincipal(
                 onCambiar = { navegador.cambiarPestana(it) },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(bottom = 12.dp)
                     .graphicsLayer { alpha = if (barraFija) 1f else progreso },
             )
         }

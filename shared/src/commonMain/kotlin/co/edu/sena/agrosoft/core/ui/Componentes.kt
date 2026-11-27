@@ -27,12 +27,11 @@ import co.edu.sena.agrosoft.core.navigation.Pantalla
 import co.edu.sena.agrosoft.core.navigation.Rol
 import co.edu.sena.agrosoft.core.theme.AgroColors
 import com.composables.icons.lucide.*
+import dev.chrisbanes.haze.*
+import dev.chrisbanes.haze.glass.*
 import org.jetbrains.compose.resources.painterResource
 
-// Sombra verde suave
 private val SombraVerde = Color(0x1A1A4D2E)
-
-//Tarjetas
 
 @Composable
 fun Tarjeta(
@@ -66,8 +65,6 @@ fun TituloSeccion(texto: String, accion: (@Composable () -> Unit)? = null) {
     }
 }
 
-//Barra superior
-
 @Composable
 fun BarraSuperior(
     titulo: String,
@@ -79,21 +76,40 @@ fun BarraSuperior(
     onAcciones: () -> Unit,
     onCampana: () -> Unit,
     onAvatar: () -> Unit,
+    hazeState: HazeState? = null,
 ) {
+    val cristal = esIos && hazeState != null
     val forma = RoundedCornerShape(16.dp)
+    val fondo = if (cristal && hazeState != null) {
+        Modifier
+            .hazeGlass(
+                input = HazeInput.Backdrop(hazeState),
+                style = GlassStyle {
+                    tint(Color.White.copy(alpha = 0.72f))
+                    shape(forma)
+                    surfaceProfile(SurfaceProfile.Squircle)
+                    specularIntensity(0.25f)
+                    ambientResponse(0f)
+                    edgeSoftness(1.dp)
+                },
+            )
+            .border(0.5.dp, Color.Black.copy(alpha = 0.08f), forma)
+    } else {
+        Modifier
+            .shadow(8.dp, forma, ambientColor = SombraVerde, spotColor = SombraVerde)
+            .clip(forma)
+            .background(Color.White.copy(alpha = 0.92f))
+            .border(1.dp, Color.White.copy(alpha = 0.7f), forma)
+    }
     Row(
         modifier = Modifier
             .padding(horizontal = 12.dp)
             .fillMaxWidth()
             .height(56.dp)
-            .shadow(8.dp, forma, ambientColor = SombraVerde, spotColor = SombraVerde)
-            .clip(forma)
-            .background(Color.White.copy(alpha = 0.92f))
-            .border(1.dp, Color.White.copy(alpha = 0.7f), forma)
+            .then(fondo)
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // La flecha de volver
         when {
             onVolver != null -> BotonIcono(
                 icono = Lucide.ArrowLeft,
@@ -110,7 +126,6 @@ fun BarraSuperior(
         }
         Spacer(Modifier.width(10.dp))
 
-        // Título
         Column(Modifier.weight(1f)) {
             Text(
                 titulo,
@@ -132,7 +147,6 @@ fun BarraSuperior(
             }
         }
 
-        // Campanita
         BotonIcono(Lucide.Plus, "Acciones rápidas", onClick = onAcciones)
         Box {
             BotonIcono(Lucide.Bell, "Notificaciones", onClick = onCampana)
@@ -192,8 +206,6 @@ private fun Insignia(numero: Int, color: Color, modifier: Modifier = Modifier) {
     }
 }
 
-//Barra inferior
-
 private data class Pestana(val pantalla: Pantalla, val etiqueta: String, val icono: ImageVector)
 
 private fun pestanasDe(rol: Rol): List<Pestana> = when (rol) {
@@ -219,9 +231,6 @@ private fun pestanasDe(rol: Rol): List<Pestana> = when (rol) {
         Pestana(Pantalla.MAS, "Más", Lucide.Menu),
     )
 }
-
-
- //@param insignias número naranja sobre una pestaña
 
 @Composable
 fun BarraInferior(
