@@ -10,18 +10,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +33,8 @@ import co.edu.sena.agrosoft.core.navigation.Rol
 import co.edu.sena.agrosoft.core.offline.Red
 import co.edu.sena.agrosoft.core.push.RegistroPush
 import co.edu.sena.agrosoft.core.theme.AgroColors
+import co.edu.sena.agrosoft.core.ui.MenuDesplegable
+import co.edu.sena.agrosoft.core.ui.OpcionMenu
 import co.edu.sena.agrosoft.core.ui.Tarjeta
 import co.edu.sena.agrosoft.core.util.Fechas
 import co.edu.sena.agrosoft.features.novedades.data.Novedad
@@ -392,8 +388,12 @@ private fun TarjetaInstructor(n: Novedad, e: NovedadesEstado, vm: NovedadesViewM
 
 @Composable
 private fun Selector(texto: String, opciones: List<Pair<Int, String>>, onElegir: (Int?) -> Unit) {
-    var abierto by remember { mutableStateOf(false) }
-    Box {
+    MenuDesplegable(
+        opciones = opciones.map { (id, etiqueta) -> OpcionMenu(etiqueta, marcada = etiqueta == texto) { onElegir(id) } },
+        modifier = Modifier.fillMaxWidth(),
+        habilitado = opciones.isNotEmpty(),
+        forma = RoundedCornerShape(12.dp),
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -401,23 +401,11 @@ private fun Selector(texto: String, opciones: List<Pair<Int, String>>, onElegir:
                 .clip(RoundedCornerShape(12.dp))
                 .background(Color.White)
                 .border(1.dp, AgroColors.Border, RoundedCornerShape(12.dp))
-                .clickable(enabled = opciones.isNotEmpty()) { abierto = true }
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(texto, fontSize = 13.sp, color = AgroColors.Text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(Lucide.ChevronDown, contentDescription = null, tint = AgroColors.TextMuted, modifier = Modifier.size(16.dp))
-        }
-        DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
-            opciones.forEach { (id, etiqueta) ->
-                DropdownMenuItem(
-                    text = { Text(etiqueta, fontSize = 13.sp) },
-                    onClick = {
-                        abierto = false
-                        onElegir(id)
-                    },
-                )
-            }
         }
     }
 }

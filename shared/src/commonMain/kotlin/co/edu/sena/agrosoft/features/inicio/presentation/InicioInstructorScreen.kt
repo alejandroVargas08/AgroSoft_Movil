@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -24,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import co.edu.sena.agrosoft.core.theme.AgroColors
+import co.edu.sena.agrosoft.core.ui.MenuDesplegable
+import co.edu.sena.agrosoft.core.ui.OpcionMenu
 import co.edu.sena.agrosoft.core.ui.Tarjeta
 import co.edu.sena.agrosoft.core.ui.TituloSeccion
 import co.edu.sena.agrosoft.core.util.Fechas
@@ -115,18 +115,24 @@ fun InicioInstructorScreen(
 
 @Composable
 private fun SelectorFicha(e: InicioInstructorEstado, vm: InicioInstructorViewModel) {
-    var abierto by remember { mutableStateOf(false) }
     val elegible = e.fichas.size > 1
 
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box {
+        MenuDesplegable(
+            opciones = listOf(
+                OpcionMenu("Todas mis fichas", marcada = e.etiquetaFicha == "Todas mis fichas") { vm.elegirFicha(null) }
+            ) + e.fichas.map { f ->
+                OpcionMenu("Ficha $f", marcada = e.etiquetaFicha == "Ficha $f") { vm.elegirFicha(f) }
+            },
+            habilitado = elegible,
+            forma = CircleShape,
+        ) {
             Row(
                 modifier = Modifier
                     .height(44.dp)
                     .clip(CircleShape)
                     .background(Color.White.copy(alpha = 0.8f))
                     .border(1.dp, AgroColors.Border, CircleShape)
-                    .clickable(enabled = elegible) { abierto = true }
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -136,18 +142,6 @@ private fun SelectorFicha(e: InicioInstructorEstado, vm: InicioInstructorViewMod
                 if (elegible) {
                     Spacer(Modifier.width(6.dp))
                     Icon(Lucide.ChevronDown, contentDescription = null, tint = AgroColors.PrimaryDark, modifier = Modifier.size(14.dp))
-                }
-            }
-            DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
-                DropdownMenuItem(
-                    text = { Text("Todas mis fichas", fontSize = 13.sp) },
-                    onClick = { vm.elegirFicha(null); abierto = false },
-                )
-                e.fichas.forEach { f ->
-                    DropdownMenuItem(
-                        text = { Text("Ficha $f", fontSize = 13.sp) },
-                        onClick = { vm.elegirFicha(f); abierto = false },
-                    )
                 }
             }
         }

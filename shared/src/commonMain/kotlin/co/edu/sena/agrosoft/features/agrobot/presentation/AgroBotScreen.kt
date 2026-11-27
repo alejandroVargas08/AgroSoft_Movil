@@ -16,8 +16,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -26,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.AnnotatedString
@@ -40,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import co.edu.sena.agrosoft.core.navigation.Rol
 import co.edu.sena.agrosoft.core.theme.AgroColors
+import co.edu.sena.agrosoft.core.ui.MenuDesplegable
+import co.edu.sena.agrosoft.core.ui.OpcionMenu
 import co.edu.sena.agrosoft.core.ui.Tarjeta
 import co.edu.sena.agrosoft.core.ui.TituloSeccion
 import co.edu.sena.agrosoft.core.util.Fechas
@@ -123,7 +124,6 @@ private fun Entrada(
     onGaleria: () -> Unit,
 ) {
     val e = vm.estado
-    var menuFoto by remember { mutableStateOf(false) }
 
     Column(
         modifier
@@ -147,14 +147,13 @@ private fun Entrada(
         TituloSeccion("Sugerencias para ti")
         val tarjetas: List<@Composable RowScope.() -> Unit> = buildList {
             add {
-                Box(Modifier.weight(1f)) {
-                    Sugerencia(Lucide.Camera, "¿Qué tiene mi cultivo? Envía una foto", destacada = true) { menuFoto = true }
-                    MenuFoto(
-                        abierto = menuFoto,
-                        onCerrar = { menuFoto = false },
-                        onCamara = { menuFoto = false; onCamara() },
-                        onGaleria = { menuFoto = false; onGaleria() },
-                    )
+                MenuFoto(
+                    onCamara = onCamara,
+                    onGaleria = onGaleria,
+                    modifier = Modifier.weight(1f),
+                    forma = RoundedCornerShape(20.dp),
+                ) {
+                    Sugerencia(Lucide.Camera, "¿Qué tiene mi cultivo? Envía una foto", destacada = true)
                 }
             }
             sugerenciasDe(rol).forEach { s ->
@@ -225,7 +224,7 @@ private fun Entrada(
 }
 
 @Composable
-private fun Sugerencia(icono: androidx.compose.ui.graphics.vector.ImageVector, texto: String, destacada: Boolean = false, onClick: () -> Unit) {
+private fun Sugerencia(icono: androidx.compose.ui.graphics.vector.ImageVector, texto: String, destacada: Boolean = false, onClick: (() -> Unit)? = null) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -233,7 +232,7 @@ private fun Sugerencia(icono: androidx.compose.ui.graphics.vector.ImageVector, t
             .clip(RoundedCornerShape(20.dp))
             .background(if (destacada) AgroColors.PrimarySoft else Color.White)
             .border(1.dp, if (destacada) Color(0xFFBCD7C0) else AgroColors.BorderCard, RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(12.dp),
     ) {
         Icon(icono, contentDescription = null, tint = AgroColors.Primary, modifier = Modifier.size(18.dp))
@@ -243,19 +242,24 @@ private fun Sugerencia(icono: androidx.compose.ui.graphics.vector.ImageVector, t
 }
 
 @Composable
-private fun MenuFoto(abierto: Boolean, onCerrar: () -> Unit, onCamara: () -> Unit, onGaleria: () -> Unit) {
-    DropdownMenu(expanded = abierto, onDismissRequest = onCerrar) {
-        DropdownMenuItem(
-            text = { Text("Tomar foto", fontSize = 14.sp) },
-            leadingIcon = { Icon(Lucide.Camera, contentDescription = null, modifier = Modifier.size(18.dp)) },
-            onClick = onCamara,
-        )
-        DropdownMenuItem(
-            text = { Text("Elegir de la galería", fontSize = 14.sp) },
-            leadingIcon = { Icon(Lucide.Image, contentDescription = null, modifier = Modifier.size(18.dp)) },
-            onClick = onGaleria,
-        )
-    }
+private fun MenuFoto(
+    onCamara: () -> Unit,
+    onGaleria: () -> Unit,
+    modifier: Modifier = Modifier,
+    habilitado: Boolean = true,
+    forma: Shape,
+    contenido: @Composable () -> Unit,
+) {
+    MenuDesplegable(
+        opciones = listOf(
+            OpcionMenu("Tomar foto", Lucide.Camera, "camera", alElegir = onCamara),
+            OpcionMenu("Elegir de la galería", Lucide.Image, "photo.on.rectangle", alElegir = onGaleria),
+        ),
+        modifier = modifier,
+        habilitado = habilitado,
+        forma = forma,
+        contenido = contenido,
+    )
 }
 
 @Composable
@@ -263,7 +267,6 @@ private fun Chat(vm: AgroBotViewModel, modifier: Modifier, onCamara: () -> Unit,
     val e = vm.estado
     val lista = rememberLazyListState()
     val total = e.mensajes.size + 1 + if (e.enviando) 1 else 0
-    var menuFoto by remember { mutableStateOf(false) }
 
     LaunchedEffect(e.mensajes.size, e.enviando) {
         if (total > 0) lista.animateScrollToItem(total - 1)
@@ -339,15 +342,19 @@ private fun Chat(vm: AgroBotViewModel, modifier: Modifier, onCamara: () -> Unit,
             }
 
             Row(verticalAlignment = Alignment.Bottom) {
-                Box {
-                    val puedeAdjuntar = e.adjuntos.size < MAX_FOTOS && !e.enviando
+                val puedeAdjuntar = e.adjuntos.size < MAX_FOTOS && !e.enviando
+                MenuFoto(
+                    onCamara = onCamara,
+                    onGaleria = onGaleria,
+                    habilitado = puedeAdjuntar,
+                    forma = CircleShape,
+                ) {
                     Box(
                         Modifier
                             .size(48.dp)
                             .clip(CircleShape)
                             .background(Color.White)
-                            .border(1.dp, AgroColors.Border, CircleShape)
-                            .clickable(enabled = puedeAdjuntar) { menuFoto = true },
+                            .border(1.dp, AgroColors.Border, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -357,12 +364,6 @@ private fun Chat(vm: AgroBotViewModel, modifier: Modifier, onCamara: () -> Unit,
                             modifier = Modifier.size(19.dp),
                         )
                     }
-                    MenuFoto(
-                        abierto = menuFoto,
-                        onCerrar = { menuFoto = false },
-                        onCamara = { menuFoto = false; onCamara() },
-                        onGaleria = { menuFoto = false; onGaleria() },
-                    )
                 }
                 Spacer(Modifier.width(8.dp))
                 Box(
@@ -531,6 +532,7 @@ private fun formatear(texto: String): AnnotatedString = buildAnnotatedString {
 }
 
 private fun AnnotatedString.Builder.negritas(linea: String) {
+    linea.split("**").forEach { _ -> }
     linea.split("**").forEachIndexed { i, parte ->
         if (i % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(parte) } else append(parte)
     }
