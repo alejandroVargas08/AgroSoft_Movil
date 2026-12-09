@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.fragment.app.FragmentActivity
 import co.edu.sena.agrosoft.core.seguridad.PuenteAndroid
+import co.edu.sena.agrosoft.core.ui.CapaTeclado
 
 class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -14,7 +15,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         PuenteAndroid.registrar(this)
         setContent {
-            App()
+            CapaTeclado { App() }
         }
     }
 }

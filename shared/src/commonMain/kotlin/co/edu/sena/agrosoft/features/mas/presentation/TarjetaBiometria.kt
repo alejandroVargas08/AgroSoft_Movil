@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,6 +38,8 @@ import co.edu.sena.agrosoft.core.seguridad.Credenciales
 import co.edu.sena.agrosoft.core.seguridad.TipoBiometria
 import co.edu.sena.agrosoft.core.seguridad.autenticarBiometria
 import co.edu.sena.agrosoft.core.theme.AgroColors
+import co.edu.sena.agrosoft.core.ui.ocultarTecladoAlTocar
+import co.edu.sena.agrosoft.core.ui.rememberOcultarTeclado
 import co.edu.sena.agrosoft.features.auth.data.Sesion
 import co.edu.sena.agrosoft.features.perfil.data.PerfilRepositorio
 import co.edu.sena.agrosoft.features.tareas.data.Resultado
@@ -215,7 +218,8 @@ private fun DialogoClave(e: BiometriaEstado, vm: BiometriaViewModel) {
         shape = RoundedCornerShape(16.dp),
         title = { Text("Activar $nombre", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = AgroColors.Text) },
         text = {
-            Column {
+            val ocultarTeclado = rememberOcultarTeclado()
+            Column(Modifier.ocultarTecladoAlTocar(ocultarTeclado)) {
                 Text(
                     "Escribe tu contraseña de AgroSoft solo esta vez. Después bastará con $nombre o el código de tu celular.",
                     fontSize = 13.sp,
@@ -227,7 +231,8 @@ private fun DialogoClave(e: BiometriaEstado, vm: BiometriaViewModel) {
                     state = campo,
                     label = { Text("Contraseña", fontSize = 12.sp) },
                     textObfuscationMode = if (visible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                    onKeyboardAction = { ocultarTeclado() },
                     isError = e.error != null,
                     enabled = !e.procesando,
                     trailingIcon = {

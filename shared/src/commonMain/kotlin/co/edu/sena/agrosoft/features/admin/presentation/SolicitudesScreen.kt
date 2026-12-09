@@ -21,6 +21,8 @@ import co.edu.sena.agrosoft.core.offline.Red
 import co.edu.sena.agrosoft.core.push.RegistroPush
 import co.edu.sena.agrosoft.core.theme.AgroColors
 import co.edu.sena.agrosoft.core.ui.Tarjeta
+import co.edu.sena.agrosoft.core.ui.ocultarTecladoAlTocar
+import co.edu.sena.agrosoft.core.ui.rememberOcultarTeclado
 import co.edu.sena.agrosoft.core.util.Fechas
 import co.edu.sena.agrosoft.features.admin.data.UsuarioAdmin
 import com.composables.icons.lucide.*
@@ -76,7 +78,8 @@ fun SolicitudesScreen(vm: AdminViewModel) {
             shape = RoundedCornerShape(16.dp),
             title = { Text("Rechazar solicitud", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = AgroColors.Text) },
             text = {
-                Column {
+                val ocultarTeclado = rememberOcultarTeclado()
+                Column(Modifier.ocultarTecladoAlTocar(ocultarTeclado)) {
                     Text(
                         "${rechazando.nombreCompleto} verá este motivo.",
                         fontSize = 13.sp,
