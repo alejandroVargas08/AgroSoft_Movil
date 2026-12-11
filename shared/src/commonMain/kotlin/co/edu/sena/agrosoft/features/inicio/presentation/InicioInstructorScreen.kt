@@ -131,7 +131,7 @@ private fun SelectorFicha(e: InicioInstructorEstado, vm: InicioInstructorViewMod
                 modifier = Modifier
                     .height(44.dp)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.8f))
+                    .background(AgroColors.Surface.copy(alpha = 0.8f))
                     .border(1.dp, AgroColors.Border, CircleShape)
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,

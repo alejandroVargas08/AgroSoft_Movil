@@ -17,7 +17,7 @@ import co.edu.sena.agrosoft.core.theme.AgroColors
 fun DialogoCerrarSesion(onConfirmar: () -> Unit, onCancelar: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCancelar,
-        containerColor = Color.White,
+        containerColor = AgroColors.Surface,
         shape = RoundedCornerShape(16.dp),
         title = { Text("¿Cerrar sesión?", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = AgroColors.Text) },
         text = { Text("Tendrás que volver a identificarte para entrar a AgroSoft.", fontSize = 14.sp, color = AgroColors.TextSecondary) },

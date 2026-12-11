@@ -257,7 +257,7 @@ fun App() {
         if (sesion != null && credenciales != null && tipoBio != null) {
             AlertDialog(
                 onDismissRequest = { pendientes = null },
-                containerColor = Color.White,
+                containerColor = AgroColors.Surface,
                 shape = RoundedCornerShape(16.dp),
                 title = { Text("¿Ingresar con ${tipoBio.nombre}?", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = AgroColors.Text) },
                 text = {
@@ -294,7 +294,7 @@ fun App() {
         aviso?.let { texto ->
             AlertDialog(
                 onDismissRequest = { aviso = null },
-                containerColor = Color.White,
+                containerColor = AgroColors.Surface,
                 shape = RoundedCornerShape(16.dp),
                 title = { Text(tipoBio?.nombre ?: "Biometría", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = AgroColors.Text) },
                 text = { Text(texto, fontSize = 14.sp, color = AgroColors.TextSecondary, lineHeight = 20.sp) },

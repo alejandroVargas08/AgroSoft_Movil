@@ -126,7 +126,7 @@ private fun Visor(v: Vuelo, e: TerrenoEstado, vm: TerrenoViewModel) {
             .fillMaxWidth()
             .aspectRatio(4f / 3f)
             .clip(RoundedCornerShape(24.dp))
-            .background(Color(0xFFCADDC6)),
+            .background(AgroColors.FondoMapa),
     ) {
         if (captura != null) {
             ImagenApi(rutaImagen(v.id, captura.id, e.capa), "Captura ${captura.numeroCaptura} · ${e.capa.etiqueta}", Modifier.fillMaxSize())
@@ -152,7 +152,7 @@ private fun Visor(v: Vuelo, e: TerrenoEstado, vm: TerrenoViewModel) {
                         color = if (activa) Color.White else AgroColors.PrimaryDark,
                         modifier = Modifier
                             .clip(CircleShape)
-                            .background(if (activa) AgroColors.Primary.copy(alpha = 0.92f) else Color.White.copy(alpha = 0.85f))
+                            .background(if (activa) AgroColors.Primary.copy(alpha = 0.92f) else AgroColors.Surface.copy(alpha = 0.85f))
                             .clickable { vm.cambiarCapa(c) }
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                     )
@@ -166,7 +166,7 @@ private fun Visor(v: Vuelo, e: TerrenoEstado, vm: TerrenoViewModel) {
                         .fillMaxWidth()
                         .padding(10.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(Color.White.copy(alpha = 0.88f))
+                        .background(AgroColors.Surface.copy(alpha = 0.88f))
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -255,7 +255,7 @@ private fun EnProceso(a: Analisis) {
                 Text("${a.progreso} %", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = AgroColors.Info)
             }
             Spacer(Modifier.height(10.dp))
-            Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(Color(0xFFE2EAE1))) {
+            Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(AgroColors.Pista)) {
                 Box(Modifier.fillMaxWidth(a.progreso / 100f).fillMaxHeight().clip(CircleShape).background(AgroColors.Info))
             }
             Spacer(Modifier.height(8.dp))
@@ -312,7 +312,7 @@ private fun Resultados(a: Analisis) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf("NDVI" to r.ndvi, "NDRE" to r.ndre, "GNDVI" to r.gndvi, "NDWI" to r.ndwi).forEach { (nombre, est) ->
             Column(
-                Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(Color.White).padding(vertical = 12.dp),
+                Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(AgroColors.Surface).padding(vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(est?.let { indice(it.promedio) } ?: "—", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = AgroColors.Title)
@@ -349,9 +349,9 @@ private fun Resultados(a: Analisis) {
                     Column(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(AgroColors.AccentSoft).padding(12.dp),
                     ) {
-                        Text("Recomendaciones", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF8B3C05))
+                        Text("Recomendaciones", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = AgroColors.TextoClima)
                         sintesis.recomendaciones.forEach {
-                            Text("• $it", fontSize = 12.sp, color = Color(0xFF8B3C05), lineHeight = 17.sp, modifier = Modifier.padding(top = 4.dp))
+                            Text("• $it", fontSize = 12.sp, color = AgroColors.TextoClima, lineHeight = 17.sp, modifier = Modifier.padding(top = 4.dp))
                         }
                     }
                 }

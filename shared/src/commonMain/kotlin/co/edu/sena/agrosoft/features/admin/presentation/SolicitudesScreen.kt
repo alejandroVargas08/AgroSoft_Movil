@@ -74,7 +74,7 @@ fun SolicitudesScreen(vm: AdminViewModel) {
     if (rechazando != null) {
         AlertDialog(
             onDismissRequest = vm::cancelarRechazo,
-            containerColor = Color.White,
+            containerColor = AgroColors.Surface,
             shape = RoundedCornerShape(16.dp),
             title = { Text("Rechazar solicitud", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = AgroColors.Text) },
             text = {

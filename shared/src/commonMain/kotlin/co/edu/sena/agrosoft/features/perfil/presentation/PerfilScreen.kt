@@ -117,7 +117,7 @@ fun PerfilScreen(
     if (e.confirmarSalida) {
         AlertDialog(
             onDismissRequest = vm::cancelarSalida,
-            containerColor = Color.White,
+            containerColor = AgroColors.Surface,
             shape = RoundedCornerShape(16.dp),
             title = { Text("¿Cerrar sesión?", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = AgroColors.Text) },
             text = { Text("Tendrás que volver a identificarte para entrar a AgroSoft.", fontSize = 14.sp, color = AgroColors.TextSecondary) },

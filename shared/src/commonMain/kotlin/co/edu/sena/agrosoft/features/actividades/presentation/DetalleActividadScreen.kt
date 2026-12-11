@@ -135,7 +135,7 @@ fun DetalleActividadScreen(vm: ActividadesViewModel, onRevisar: () -> Unit) {
     if (e.confirmarCancelar) {
         AlertDialog(
             onDismissRequest = vm::descartarCancelar,
-            containerColor = Color.White,
+            containerColor = AgroColors.Surface,
             shape = RoundedCornerShape(16.dp),
             title = { Text("¿Cancelar actividad?", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = AgroColors.Text) },
             text = {
@@ -182,7 +182,7 @@ private fun FilaAprendiz(a: AsignacionActividad, procesando: Boolean, onRevisar:
     val nombre = a.aprendiz?.completo ?: "Aprendiz"
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.size(40.dp).clip(CircleShape).background(Color(0xFFE8F0EA)),
+            Modifier.size(40.dp).clip(CircleShape).background(AgroColors.VerdeFondo),
             contentAlignment = Alignment.Center,
         ) {
             Text(

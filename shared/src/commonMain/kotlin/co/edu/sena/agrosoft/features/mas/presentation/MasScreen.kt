@@ -81,7 +81,7 @@ fun MasScreen(
         }
         add(OpcionMas("Wiki EPA", "Plagas y enfermedades", Lucide.Leaf, Pantalla.WIKI_EPA))
         add(OpcionMas("Perfil", sesion.nombreCompleto, Lucide.User, Pantalla.PERFIL))
-        add(OpcionMas("Configuración", "Notificaciones y tema", Lucide.Settings, Pantalla.SOLO_WEB))
+        add(OpcionMas("Configuración", "Notificaciones", Lucide.Settings, Pantalla.SOLO_WEB))
     }
 
     Column(Modifier.fillMaxWidth()) {
@@ -97,11 +97,14 @@ fun MasScreen(
         TarjetaBiometria(sesion)
 
         Spacer(Modifier.height(12.dp))
+        TarjetaApariencia()
+
+        Spacer(Modifier.height(12.dp))
         Button(
             onClick = vm::pedirSalida,
             modifier = Modifier.fillMaxWidth().height(48.dp),
             shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = AgroColors.Error),
+            colors = ButtonDefaults.buttonColors(containerColor = AgroColors.Surface, contentColor = AgroColors.Error),
             border = BorderStroke(1.dp, AgroColors.Error),
         ) {
             Icon(Lucide.LogOut, contentDescription = null, modifier = Modifier.size(18.dp))

@@ -71,11 +71,11 @@ internal fun iconoDe(sensor: Sensor): Pair<ImageVector, Color> = when (medidaDe(
 data class NivelUv(val etiqueta: String, val color: Color, val fondo: Color)
 
 fun nivelUv(indice: Double): NivelUv = when {
-    indice < 3 -> NivelUv("Bajo", Color(0xFF15803D), Color(0xFFDCFCE7))
-    indice < 6 -> NivelUv("Moderado", Color(0xFFA16207), Color(0xFFFEF9C3))
-    indice < 8 -> NivelUv("Alto", Color(0xFFC2410C), Color(0xFFFFEDD5))
-    indice < 11 -> NivelUv("Muy alto", Color(0xFFB91C1C), Color(0xFFFEE2E2))
-    else -> NivelUv("Extremo", Color(0xFF7E22CE), Color(0xFFF3E8FF))
+    indice < 3 -> NivelUv("Bajo", AgroColors.TextoVerde, AgroColors.VerdeClaro)
+    indice < 6 -> NivelUv("Moderado", AgroColors.TextoAmarillo, AgroColors.AmarilloClaro)
+    indice < 8 -> NivelUv("Alto", AgroColors.TextoNaranja, AgroColors.NaranjaClaro)
+    indice < 11 -> NivelUv("Muy alto", AgroColors.TextoRojo, AgroColors.RojoClaro)
+    else -> NivelUv("Extremo", AgroColors.TextoMorado, AgroColors.MoradoClaro)
 }
 
 internal fun formatear(valor: Double, decimales: Int?): String {
@@ -121,9 +121,9 @@ internal fun fechaCorta(milis: Long, conDia: Boolean): String {
 @Composable
 internal fun ChipConexion(sensor: Sensor) {
     val (texto, fondo, color, icono) = when {
-        !sensor.activo -> Cuarteta("Inactivo", Color(0xFFF1F5F9), AgroColors.TextSecondary, Lucide.WifiOff)
+        !sensor.activo -> Cuarteta("Inactivo", AgroColors.GrisSuave, AgroColors.TextSecondary, Lucide.WifiOff)
         sensor.conectado -> Cuarteta("Conectado", AgroColors.SuccessSoft, AgroColors.Primary, Lucide.Wifi)
-        else -> Cuarteta("Desconectado", Color(0xFFF1F5F9), AgroColors.TextSecondary, Lucide.WifiOff)
+        else -> Cuarteta("Desconectado", AgroColors.GrisSuave, AgroColors.TextSecondary, Lucide.WifiOff)
     }
     Row(
         Modifier.clip(CircleShape).background(fondo).padding(horizontal = 8.dp, vertical = 4.dp),

@@ -168,7 +168,7 @@ private fun OpcionTipo(t: TipoRegistro, icono: ImageVector, seleccionado: Boolea
             .fillMaxWidth()
             .padding(bottom = 10.dp)
             .clip(forma)
-            .background(if (seleccionado) AgroColors.PrimarySoft else Color.White)
+            .background(if (seleccionado) AgroColors.PrimarySoft else AgroColors.Surface)
             .border(if (seleccionado) 2.dp else 1.dp, if (seleccionado) AgroColors.Primary else AgroColors.Border, forma)
             .clickable(onClick = onClick)
             .padding(16.dp),
@@ -191,7 +191,7 @@ private fun OpcionTipo(t: TipoRegistro, icono: ImageVector, seleccionado: Boolea
 @Composable
 private fun PasoAprendiz(e: RegistroEstado, vm: RegistroViewModel) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFFE8F0EA)).padding(4.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(AgroColors.VerdeFondo).padding(4.dp),
     ) {
         listOf(true to "Tengo un código", false to "Elegir mi ficha").forEach { (valor, texto) ->
             val activo = e.usarCodigo == valor
@@ -200,7 +200,7 @@ private fun PasoAprendiz(e: RegistroEstado, vm: RegistroViewModel) {
                     .weight(1f)
                     .height(40.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(if (activo) Color.White else Color.Transparent)
+                    .background(if (activo) AgroColors.Elevado else Color.Transparent)
                     .clickable { vm.usarCodigo(valor) },
                 contentAlignment = Alignment.Center,
             ) {
@@ -262,7 +262,7 @@ private fun ListaFichas(e: RegistroEstado, vm: RegistroViewModel, multiple: Bool
                 .fillMaxWidth()
                 .padding(bottom = 14.dp)
                 .clip(RoundedCornerShape(14.dp))
-                .background(Color.White)
+                .background(AgroColors.Surface)
                 .border(1.dp, AgroColors.Border, RoundedCornerShape(14.dp)),
         ) {
             val lista = e.fichasFiltradas.take(30)

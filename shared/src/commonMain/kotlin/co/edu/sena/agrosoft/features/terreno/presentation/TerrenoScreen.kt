@@ -44,7 +44,7 @@ fun TerrenoScreen(vm: TerrenoViewModel, onAbrirVuelo: (Int) -> Unit) {
 
     Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFFE8F0EA)).padding(4.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(AgroColors.VerdeFondo).padding(4.dp),
         ) {
             PestanaTerreno.entries.forEach { p ->
                 val activa = p == e.pestana
@@ -53,7 +53,7 @@ fun TerrenoScreen(vm: TerrenoViewModel, onAbrirVuelo: (Int) -> Unit) {
                         .weight(1f)
                         .height(40.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (activa) Color.White else Color.Transparent)
+                        .background(if (activa) AgroColors.Elevado else Color.Transparent)
                         .clickable { vm.cambiarPestana(p) },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -112,7 +112,7 @@ private fun Vuelos(e: TerrenoEstado, vm: TerrenoViewModel, onAbrirVuelo: (Int) -
                 color = if (activo) Color.White else AgroColors.TextMuted,
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(if (activo) AgroColors.Primary else Color.White)
+                    .background(if (activo) AgroColors.Primary else AgroColors.Surface)
                     .border(1.dp, if (activo) AgroColors.Primary else AgroColors.Border, CircleShape)
                     .clickable { vm.cambiarFiltro(f) }
                     .padding(horizontal = 16.dp, vertical = 9.dp),
@@ -139,7 +139,7 @@ private fun Vuelos(e: TerrenoEstado, vm: TerrenoViewModel, onAbrirVuelo: (Int) -
 @Composable
 private fun Destacado(v: Vuelo, e: TerrenoEstado, onClick: () -> Unit) {
     Tarjeta(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color(0xFFE8F0EA))) {
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(AgroColors.VerdeFondo)) {
             val portada = e.portada
             if (portada != null && portada.first == v.id) {
                 ImagenApi(rutaImagen(v.id, portada.second, Capa.NDVI), "Mapa NDVI de ${v.nombre}", Modifier.fillMaxSize())
@@ -155,7 +155,7 @@ private fun Destacado(v: Vuelo, e: TerrenoEstado, onClick: () -> Unit) {
                     .align(Alignment.TopStart)
                     .padding(12.dp)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.88f))
+                    .background(AgroColors.Surface.copy(alpha = 0.88f))
                     .padding(horizontal = 10.dp, vertical = 5.dp),
             )
             Column(
@@ -163,7 +163,7 @@ private fun Destacado(v: Vuelo, e: TerrenoEstado, onClick: () -> Unit) {
                     .align(Alignment.BottomEnd)
                     .padding(12.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Color.White.copy(alpha = 0.9f))
+                    .background(AgroColors.Surface.copy(alpha = 0.9f))
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.End,
             ) {
@@ -236,7 +236,7 @@ private fun ItemVuelo(v: Vuelo, e: TerrenoEstado, onClick: () -> Unit) {
                 if (v.enProceso) {
                     val progreso = (v.ultimoAnalisis?.progreso ?: 0) / 100f
                     Spacer(Modifier.height(8.dp))
-                    Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(Color(0xFFE2EAE1))) {
+                    Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(AgroColors.Pista)) {
                         Box(Modifier.fillMaxWidth(progreso).fillMaxHeight().clip(CircleShape).background(AgroColors.Info))
                     }
                     Spacer(Modifier.height(4.dp))
@@ -281,7 +281,7 @@ private fun Lotes(e: TerrenoEstado, vm: TerrenoViewModel) {
             Row(
                 Modifier
                     .clip(CircleShape)
-                    .background(if (activo) AgroColors.Primary else Color.White)
+                    .background(if (activo) AgroColors.Primary else AgroColors.Surface)
                     .border(1.dp, if (activo) AgroColors.Primary else AgroColors.Border, CircleShape)
                     .clickable { vm.seleccionarLoteMapa(l.id) }
                     .padding(horizontal = 14.dp, vertical = 8.dp),
@@ -384,7 +384,7 @@ private fun ResumenLote(lote: Lote, sublotes: List<SubLote>, e: TerrenoEstado, v
                         Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .background(if (activo) Color(0xFFFEF3C7) else AgroColors.SurfaceSoft)
+                            .background(if (activo) AgroColors.AmbarClaro else AgroColors.SurfaceSoft)
                             .clickable { vm.seleccionarSublote(s.id) }
                             .padding(horizontal = 12.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,

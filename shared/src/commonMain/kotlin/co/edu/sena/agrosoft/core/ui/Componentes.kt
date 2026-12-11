@@ -85,7 +85,7 @@ fun BarraSuperior(
             .hazeGlass(
                 input = HazeInput.Backdrop(hazeState),
                 style = GlassStyle {
-                    tint(Color.White.copy(alpha = 0.72f))
+                    tint(AgroColors.Surface.copy(alpha = 0.72f))
                     shape(forma)
                     surfaceProfile(SurfaceProfile.Squircle)
                     specularIntensity(0.25f)
@@ -93,13 +93,13 @@ fun BarraSuperior(
                     edgeSoftness(1.dp)
                 },
             )
-            .border(0.5.dp, Color.Black.copy(alpha = 0.08f), forma)
+            .border(0.5.dp, AgroColors.Text.copy(alpha = 0.08f), forma)
     } else {
         Modifier
             .shadow(8.dp, forma, ambientColor = SombraVerde, spotColor = SombraVerde)
             .clip(forma)
-            .background(Color.White.copy(alpha = 0.92f))
-            .border(1.dp, Color.White.copy(alpha = 0.7f), forma)
+            .background(AgroColors.Surface.copy(alpha = 0.92f))
+            .border(1.dp, AgroColors.Border, forma)
     }
     Row(
         modifier = Modifier
@@ -162,7 +162,7 @@ fun BarraSuperior(
             modifier = Modifier
                 .padding(start = 2.dp, end = 4.dp)
                 .size(40.dp)
-                .border(2.dp, Color.White, CircleShape)
+                .border(2.dp, AgroColors.Surface, CircleShape)
                 .clip(CircleShape)
                 .background(AgroColors.Primary)
                 .clickable(onClick = onAvatar),
@@ -249,8 +249,8 @@ fun BarraInferior(
             .height(64.dp)
             .shadow(8.dp, forma, ambientColor = SombraVerde, spotColor = SombraVerde)
             .clip(forma)
-            .background(Color.White.copy(alpha = 0.92f))
-            .border(1.dp, Color.White.copy(alpha = 0.7f), forma)
+            .background(AgroColors.Surface.copy(alpha = 0.92f))
+            .border(1.dp, AgroColors.Border, forma)
             .padding(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

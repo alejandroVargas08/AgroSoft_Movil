@@ -81,8 +81,8 @@ private fun Item(n: Notificacion, vm: NotificacionesViewModel, onAbrir: (Notific
     val (icono, color) = iconoDe(n.tipo)
     Tarjeta(
         modifier = Modifier.fillMaxWidth(),
-        fondo = if (n.leida) AgroColors.Surface else Color(0xFFF3F8F3),
-        borde = if (n.leida) AgroColors.Border else Color(0xFFCFE2D0),
+        fondo = if (n.leida) AgroColors.Surface else AgroColors.NoLeido,
+        borde = if (n.leida) AgroColors.Border else AgroColors.BordeVerde,
         onClick = {
             vm.marcarLeida(n.id)
             onAbrir(n)

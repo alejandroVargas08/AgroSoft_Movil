@@ -94,10 +94,10 @@ private fun BarraAndroid(
     modifier: Modifier,
 ) {
     val pestanas = remember(rol) { pestanasCristalDe(rol) }
-    val gris = Color(0xFF49454F)
+    val gris = AgroColors.TextSecondary
     Column(modifier.fillMaxWidth()) {
         HorizontalDivider(thickness = 0.5.dp, color = AgroColors.Border)
-        NavigationBar(containerColor = Color.White, tonalElevation = 0.dp) {
+        NavigationBar(containerColor = AgroColors.Surface, tonalElevation = 0.dp) {
             pestanas.forEach { p ->
                 val seleccionada = p.pantalla == actual
                 val numero = insignias[p.pantalla] ?: 0
@@ -163,7 +163,7 @@ private fun BarraIos(
             .hazeGlass(
                 input = HazeInput.Backdrop(hazeState),
                 style = GlassStyle {
-                    tint(Color.White.copy(alpha = 0.72f))
+                    tint(AgroColors.Surface.copy(alpha = 0.72f))
                     shape(CircleShape)
                     surfaceProfile(SurfaceProfile.Squircle)
                     specularIntensity(0.25f)
@@ -171,7 +171,7 @@ private fun BarraIos(
                     edgeSoftness(1.dp)
                 },
             )
-            .border(0.5.dp, Color.Black.copy(alpha = 0.08f), CircleShape)
+            .border(0.5.dp, AgroColors.Text.copy(alpha = 0.08f), CircleShape)
             .padding(4.dp),
     ) {
         val anchoBarra = maxWidth
@@ -213,7 +213,7 @@ private fun BarraIos(
                 .fillMaxHeight()
                 .graphicsLayer { alpha = 1f - lente }
                 .clip(CircleShape)
-                .background(Color.Black.copy(alpha = 0.06f)),
+                .background(AgroColors.Text.copy(alpha = 0.08f)),
         )
 
         Row(
@@ -280,7 +280,7 @@ private fun BarraIos(
                     .hazeGlass(
                         input = HazeInput.Backdrop(hazeState),
                         style = GlassStyle {
-                            tint(Color.White.copy(alpha = 0.10f))
+                            tint(AgroColors.Surface.copy(alpha = 0.10f))
                             shape(CircleShape)
                             surfaceProfile(SurfaceProfile.Squircle)
                             specularIntensity(1f)
@@ -320,8 +320,8 @@ private fun BarraIos(
                             width = 1.dp,
                             brush = Brush.verticalGradient(
                                 listOf(
-                                    Color.White,
-                                    Color.White.copy(alpha = 0.4f),
+                                    Color.White.copy(alpha = if (AgroColors.oscuro) 0.22f else 1f),
+                                    Color.White.copy(alpha = if (AgroColors.oscuro) 0.08f else 0.4f),
                                     Color.Black.copy(alpha = 0.10f),
                                 ),
                             ),
@@ -341,7 +341,7 @@ private fun ItemCristal(
     modifier: Modifier,
 ) {
     val color by animateColorAsState(
-        if (resaltada) AgroColors.Primary else Color(0xFF1F2937),
+        if (resaltada) AgroColors.Primary else AgroColors.TextoBarra,
         label = "color",
     )
     Column(

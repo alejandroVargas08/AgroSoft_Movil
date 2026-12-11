@@ -125,20 +125,20 @@ private fun TarjetaEntrega(entrega: Entrega, e: RevisionEstado, vm: RevisionView
                 )
                 if (detalle.isNotBlank()) {
                     Spacer(Modifier.height(4.dp))
-                    Text(detalle, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = if (entrega.vencida) AgroColors.Accent else Color(0xFF6A7D6D))
+                    Text(detalle, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = if (entrega.vencida) AgroColors.Accent else AgroColors.TextoDetalle)
                 }
             }
             Icon(
                 if (abierta) Lucide.ChevronUp else Lucide.ChevronDown,
                 contentDescription = null,
-                tint = Color(0xFF718176),
+                tint = AgroColors.IconoSuave,
                 modifier = Modifier.size(18.dp),
             )
         }
 
         if (abierta) {
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
-                Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE0E9DF)))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(AgroColors.Separador))
                 Spacer(Modifier.height(12.dp))
 
                 entrega.actividad?.descripcion?.takeIf { it.isNotBlank() }?.let {
@@ -219,8 +219,8 @@ private fun Formulario(entrega: Entrega, nombre: String, e: RevisionEstado, vm: 
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = if (devolver) AgroColors.Error else AgroColors.Primary,
                 unfocusedBorderColor = AgroColors.Border,
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
+                focusedContainerColor = AgroColors.Surface,
+                unfocusedContainerColor = AgroColors.Surface,
                 cursorColor = AgroColors.Primary,
             ),
         )
@@ -255,15 +255,15 @@ private fun Boton(
     val activo = habilitado && !cargando
     val (fondo, textoColor, borde) = when (estilo) {
         Estilo.PRIMARIO -> Triple(AgroColors.Primary, Color.White, AgroColors.Primary)
-        Estilo.SECUNDARIO -> Triple(Color.White, AgroColors.Primary, Color(0xFFCFE2D0))
-        Estilo.PELIGRO -> Triple(Color.White, AgroColors.Error, AgroColors.Error)
+        Estilo.SECUNDARIO -> Triple(AgroColors.Surface, AgroColors.Primary, AgroColors.BordeVerde)
+        Estilo.PELIGRO -> Triple(AgroColors.Surface, AgroColors.Error, AgroColors.Error)
         Estilo.PELIGRO_LLENO -> Triple(AgroColors.Error, Color.White, AgroColors.Error)
     }
     Box(
         modifier = modifier
             .height(44.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(fondo.copy(alpha = if (activo || fondo == Color.White) 1f else 0.6f))
+            .background(fondo.copy(alpha = if (activo || fondo == AgroColors.Surface) 1f else 0.6f))
             .border(1.dp, borde, RoundedCornerShape(12.dp))
             .clickable(enabled = activo, onClick = onClick),
         contentAlignment = Alignment.Center,

@@ -230,14 +230,14 @@ private fun Sugerencia(icono: androidx.compose.ui.graphics.vector.ImageVector, t
             .fillMaxWidth()
             .heightIn(min = 94.dp)
             .clip(RoundedCornerShape(20.dp))
-            .background(if (destacada) AgroColors.PrimarySoft else Color.White)
-            .border(1.dp, if (destacada) Color(0xFFBCD7C0) else AgroColors.BorderCard, RoundedCornerShape(20.dp))
+            .background(if (destacada) AgroColors.PrimarySoft else AgroColors.Surface)
+            .border(1.dp, if (destacada) AgroColors.BordeDestacado else AgroColors.BorderCard, RoundedCornerShape(20.dp))
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(12.dp),
     ) {
         Icon(icono, contentDescription = null, tint = AgroColors.Primary, modifier = Modifier.size(18.dp))
         Spacer(Modifier.height(8.dp))
-        Text(texto, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF264B32), lineHeight = 17.sp)
+        Text(texto, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = AgroColors.TextoSugerencia, lineHeight = 17.sp)
     }
 }
 
@@ -353,7 +353,7 @@ private fun Chat(vm: AgroBotViewModel, modifier: Modifier, onCamara: () -> Unit,
                         Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            .background(Color.White)
+                            .background(AgroColors.Surface)
                             .border(1.dp, AgroColors.Border, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -371,7 +371,7 @@ private fun Chat(vm: AgroBotViewModel, modifier: Modifier, onCamara: () -> Unit,
                         .weight(1f)
                         .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(24.dp))
-                        .background(Color.White)
+                        .background(AgroColors.Surface)
                         .border(1.dp, AgroColors.Border, RoundedCornerShape(24.dp))
                         .padding(horizontal = 16.dp, vertical = 13.dp),
                 ) {
@@ -464,14 +464,14 @@ private fun Burbuja(m: MensajeChat, pie: Boolean, onReintentar: (() -> Unit)? = 
         Column(
             Modifier
                 .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 20.dp, bottomStart = 20.dp, bottomEnd = 20.dp))
-                .background(if (m.error) AgroColors.ErrorSoft else Color.White)
+                .background(if (m.error) AgroColors.ErrorSoft else AgroColors.Surface)
                 .padding(14.dp),
         ) {
             Text(
                 formatear(m.texto),
                 fontSize = 13.sp,
                 lineHeight = 19.sp,
-                color = if (m.error) AgroColors.Error else Color(0xFF304B37),
+                color = if (m.error) AgroColors.Error else AgroColors.TextoBot,
             )
             if (onReintentar != null) {
                 Spacer(Modifier.height(10.dp))
@@ -485,7 +485,7 @@ private fun Burbuja(m: MensajeChat, pie: Boolean, onReintentar: (() -> Unit)? = 
             }
             if (pie) {
                 Spacer(Modifier.height(10.dp))
-                Text("AgroBot puede equivocarse. Confirma con tu instructor.", fontSize = 9.sp, color = Color(0xFF77867B))
+                Text("AgroBot puede equivocarse. Confirma con tu instructor.", fontSize = 9.sp, color = AgroColors.TextoNota)
             }
         }
     }
@@ -502,7 +502,7 @@ private fun Escribiendo(conFoto: Boolean) {
         }
         Spacer(Modifier.width(8.dp))
         Row(
-            Modifier.clip(RoundedCornerShape(20.dp)).background(Color.White).padding(horizontal = 14.dp, vertical = 12.dp),
+            Modifier.clip(RoundedCornerShape(20.dp)).background(AgroColors.Surface).padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CircularProgressIndicator(color = AgroColors.Primary, strokeWidth = 2.dp, modifier = Modifier.size(14.dp))

@@ -145,7 +145,7 @@ private fun TarjetaTarea(
     val abierta = e.abierta == t.id
     val entregando = e.entregando == t.id
     val (estadoTexto, urgente) = lineaEstado(t)
-    val borde = if (t.estado == "DEVUELTA") Color(0xFFF5C2C2) else AgroColors.Border
+    val borde = if (t.estado == "DEVUELTA") AgroColors.BordeRojoSuave else AgroColors.Border
     val actividadId = t.actividad?.id
     val puedeSubir = actividadId != null && (t.estado == "EN_PROGRESO" || t.estado == "DEVUELTA")
 
@@ -172,14 +172,14 @@ private fun TarjetaTarea(
                 )
                 subtitulo(t)?.let {
                     Spacer(Modifier.height(4.dp))
-                    Text(it, fontSize = 11.sp, color = Color(0xFF5F7565))
+                    Text(it, fontSize = 11.sp, color = AgroColors.TextoVerdoso)
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
                     estadoTexto,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    color = if (urgente) AgroColors.Accent else Color(0xFF6A7D6D),
+                    color = if (urgente) AgroColors.Accent else AgroColors.TextoDetalle,
                 )
                 if (t.id in e.tareasSinEnviar) {
                     Spacer(Modifier.height(6.dp))
@@ -189,14 +189,14 @@ private fun TarjetaTarea(
             Icon(
                 if (abierta) Lucide.ChevronUp else Lucide.ChevronDown,
                 contentDescription = null,
-                tint = Color(0xFF718176),
+                tint = AgroColors.IconoSuave,
                 modifier = Modifier.size(18.dp),
             )
         }
 
         if (abierta) {
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
-                Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE0E9DF)))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(AgroColors.Separador))
                 Spacer(Modifier.height(12.dp))
 
                 t.actividad?.descripcion?.takeIf { it.isNotBlank() }?.let {
@@ -303,7 +303,7 @@ private fun SeccionEvidencias(
                 pendientes.forEach { MiniaturaPendiente(it) }
                 if (e.subiendoFoto) {
                     Box(
-                        modifier = Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).background(Color.White),
+                        modifier = Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).background(AgroColors.Surface),
                         contentAlignment = Alignment.Center,
                     ) {
                         CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = AgroColors.Primary)
@@ -332,7 +332,7 @@ private fun SeccionEvidencias(
 private fun Miniatura(bytes: ByteArray) {
     val imagen = remember(bytes) { runCatching { bytes.decodeToImageBitmap() }.getOrNull() }
     Box(
-        modifier = Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).background(Color.White),
+        modifier = Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).background(AgroColors.Surface),
         contentAlignment = Alignment.Center,
     ) {
         if (imagen != null) {
@@ -348,7 +348,7 @@ private fun MiniaturaPendiente(archivo: String) {
     val bytes = remember(archivo) { leerArchivoLocal(archivo) }
     Box(Modifier.size(64.dp)) {
         if (bytes != null) Miniatura(bytes)
-        else Box(Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).background(Color.White))
+        else Box(Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).background(AgroColors.Surface))
         Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
@@ -438,8 +438,8 @@ private fun Campo(
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = AgroColors.Primary,
             unfocusedBorderColor = AgroColors.Border,
-            focusedContainerColor = Color.White,
-            unfocusedContainerColor = Color.White,
+            focusedContainerColor = AgroColors.Surface,
+            unfocusedContainerColor = AgroColors.Surface,
             cursorColor = AgroColors.Primary,
         ),
     )
@@ -459,8 +459,8 @@ private fun Chip(texto: String, activo: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .height(40.dp)
             .clip(CircleShape)
-            .background(if (activo) AgroColors.Primary else Color.White.copy(alpha = 0.65f))
-            .border(1.dp, if (activo) AgroColors.Primary else Color.White, CircleShape)
+            .background(if (activo) AgroColors.Primary else AgroColors.Surface.copy(alpha = 0.65f))
+            .border(1.dp, if (activo) AgroColors.Primary else AgroColors.Border, CircleShape)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
@@ -469,7 +469,7 @@ private fun Chip(texto: String, activo: Boolean, onClick: () -> Unit) {
             texto,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
-            color = if (activo) Color.White else Color(0xFF607366),
+            color = if (activo) Color.White else AgroColors.TextoFiltro,
         )
     }
 }
@@ -488,8 +488,8 @@ private fun Boton(
         modifier = modifier
             .height(44.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(if (primario) AgroColors.Primary.copy(alpha = if (activo) 1f else 0.6f) else Color.White)
-            .border(1.dp, if (primario) Color.Transparent else Color(0xFFCFE2D0), RoundedCornerShape(12.dp))
+            .background(if (primario) AgroColors.Primary.copy(alpha = if (activo) 1f else 0.6f) else AgroColors.Surface)
+            .border(1.dp, if (primario) Color.Transparent else AgroColors.BordeVerde, RoundedCornerShape(12.dp))
             .clickable(enabled = activo, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -518,8 +518,8 @@ private fun BotonIcono(
         modifier = modifier
             .height(40.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(Color.White)
-            .border(1.dp, Color(0xFFCFE2D0), RoundedCornerShape(12.dp))
+            .background(AgroColors.Surface)
+            .border(1.dp, AgroColors.BordeVerde, RoundedCornerShape(12.dp))
             .clickable(enabled = habilitado, onClick = onClick),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,

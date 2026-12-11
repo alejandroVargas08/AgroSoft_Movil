@@ -83,7 +83,7 @@ private fun AlertaSensor(s: Sensor, onClick: () -> Unit) {
         icono = icono,
         color = if (critica) AgroColors.Error else AgroColors.Accent,
         fondo = if (critica) AgroColors.ErrorSoft else AgroColors.AccentSoft,
-        borde = if (critica) Color(0xFFFECACA) else AgroColors.BorderCard,
+        borde = if (critica) AgroColors.BordeRojo else AgroColors.BorderCard,
         titulo = titulo,
         detalle = detalle,
         accion = "Activa · Ver detalle",

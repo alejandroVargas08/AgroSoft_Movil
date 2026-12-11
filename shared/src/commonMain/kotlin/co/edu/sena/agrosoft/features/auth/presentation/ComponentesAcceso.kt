@@ -57,7 +57,7 @@ internal fun MarcoAcceso(
                 Modifier
                     .size(44.dp)
                     .clip(CircleShape)
-                    .background(Color.White)
+                    .background(AgroColors.Surface)
                     .border(1.dp, AgroColors.Border, CircleShape)
                     .clickable(onClick = onVolver),
                 contentAlignment = Alignment.Center,
@@ -103,7 +103,7 @@ internal fun CampoAcceso(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(Color.White)
+                .background(AgroColors.Surface)
                 .border(1.dp, AgroColors.Border, RoundedCornerShape(12.dp))
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = if (lineas > 1) Alignment.Top else Alignment.CenterVertically,

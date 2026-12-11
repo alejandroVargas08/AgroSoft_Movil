@@ -24,10 +24,10 @@ internal data class Insignia(val texto: String, val color: Color, val fondo: Col
 internal fun insigniaDe(s: Situacion): Insignia = when (s) {
     Situacion.POR_REVISAR -> Insignia("Por revisar", Color.White, AgroColors.Info)
     Situacion.VENCIDA -> Insignia("Vencida", Color.White, AgroColors.Error)
-    Situacion.EN_CURSO -> Insignia("En curso", Color(0xFFE65100), AgroColors.AccentSoft)
+    Situacion.EN_CURSO -> Insignia("En curso", AgroColors.TextoEstado, AgroColors.AccentSoft)
     Situacion.COMPLETADA -> Insignia("Completada", AgroColors.PrimaryDark, AgroColors.SuccessSoft)
-    Situacion.SIN_ASIGNAR -> Insignia("Sin asignar", AgroColors.TextSecondary, Color(0xFFF1F5F9))
-    Situacion.CANCELADA -> Insignia("Cancelada", AgroColors.TextSecondary, Color(0xFFF1F5F9))
+    Situacion.SIN_ASIGNAR -> Insignia("Sin asignar", AgroColors.TextSecondary, AgroColors.GrisSuave)
+    Situacion.CANCELADA -> Insignia("Cancelada", AgroColors.TextSecondary, AgroColors.GrisSuave)
 }
 
 internal fun insigniaDe(a: AsignacionActividad): Insignia = when {
@@ -35,8 +35,8 @@ internal fun insigniaDe(a: AsignacionActividad): Insignia = when {
     a.estado == "ENTREGADA" -> Insignia("Por revisar", Color.White, Color(0xFF8B5CF6))
     a.atrasada -> Insignia("Vencida", Color.White, AgroColors.Error)
     a.estado == "DEVUELTA" -> Insignia("Devuelta", AgroColors.Error, AgroColors.ErrorSoft)
-    a.estado == "EN_PROGRESO" -> Insignia("En progreso", Color(0xFF1D4ED8), Color(0xFFDBEAFE))
-    else -> Insignia("Pendiente", Color(0xFFE65100), AgroColors.AccentSoft)
+    a.estado == "EN_PROGRESO" -> Insignia("En progreso", AgroColors.TextoAzul, AgroColors.AzulClaro)
+    else -> Insignia("Pendiente", AgroColors.TextoEstado, AgroColors.AccentSoft)
 }
 
 internal fun iconoTipo(tipo: String): ImageVector {
@@ -81,7 +81,7 @@ internal fun Chip(texto: String, activo: Boolean, onClick: () -> Unit) {
         color = if (activo) Color.White else AgroColors.TextSecondary,
         modifier = Modifier
             .clip(CircleShape)
-            .background(if (activo) AgroColors.Primary else Color.White)
+            .background(if (activo) AgroColors.Primary else AgroColors.Surface)
             .border(1.dp, if (activo) AgroColors.Primary else AgroColors.Border, CircleShape)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 9.dp),

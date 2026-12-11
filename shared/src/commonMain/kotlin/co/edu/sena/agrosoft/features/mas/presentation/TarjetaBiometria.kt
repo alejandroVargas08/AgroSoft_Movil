@@ -146,8 +146,8 @@ fun TarjetaBiometria(sesion: Sesion, modifier: Modifier = Modifier) {
         modifier
             .fillMaxWidth()
             .clip(forma)
-            .background(Color.White)
-            .border(1.dp, Color(0xFFE5E7EB), forma)
+            .background(AgroColors.Surface)
+            .border(1.dp, AgroColors.Border, forma)
             .clickable(enabled = disponible && !e.procesando) { vm.cambiar(!e.activa) }
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -155,7 +155,7 @@ fun TarjetaBiometria(sesion: Sesion, modifier: Modifier = Modifier) {
         Icon(Lucide.Smartphone, contentDescription = null, tint = AgroColors.Primary, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text("Biometría", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF111827))
+            Text("Biometría", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = AgroColors.Text)
             Text(
                 when {
                     !disponible -> "No está configurada en este teléfono"
@@ -163,7 +163,7 @@ fun TarjetaBiometria(sesion: Sesion, modifier: Modifier = Modifier) {
                     else -> "Entra con ${e.tipo?.nombre} sin escribir tu contraseña"
                 },
                 fontSize = 10.sp,
-                color = Color(0xFF6B7280),
+                color = AgroColors.TextSecondary,
             )
         }
         Spacer(Modifier.width(8.dp))
@@ -181,7 +181,7 @@ fun TarjetaBiometria(sesion: Sesion, modifier: Modifier = Modifier) {
 
 @Composable
 private fun Interruptor(activo: Boolean, habilitado: Boolean) {
-    val fondo by animateColorAsState(if (activo) AgroColors.Primary else Color(0xFFD1D5DB), label = "fondo")
+    val fondo by animateColorAsState(if (activo) AgroColors.Primary else AgroColors.Apagado, label = "fondo")
     val desplazamiento by animateDpAsState(if (activo) 20.dp else 0.dp, label = "pulgar")
     Box(
         Modifier
@@ -214,7 +214,7 @@ private fun DialogoClave(e: BiometriaEstado, vm: BiometriaViewModel) {
 
     AlertDialog(
         onDismissRequest = vm::cancelar,
-        containerColor = Color.White,
+        containerColor = AgroColors.Surface,
         shape = RoundedCornerShape(16.dp),
         title = { Text("Activar $nombre", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = AgroColors.Text) },
         text = {

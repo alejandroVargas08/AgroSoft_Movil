@@ -61,6 +61,7 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sinh
 import kotlin.math.tan
+import co.edu.sena.agrosoft.core.theme.AgroColors
 
 private const val URL_TESELAS = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile"
 private const val ZOOM_MAXIMO_TESELAS = 19
@@ -305,10 +306,10 @@ private fun BotonMapa(icono: ImageVector, descripcion: String, onClick: () -> Un
             .padding(bottom = 6.dp)
             .size(34.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(Color.White.copy(alpha = 0.92f))
+            .background(AgroColors.Surface.copy(alpha = 0.92f))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icono, contentDescription = descripcion, tint = Color(0xFF1A4D2E), modifier = Modifier.size(16.dp))
+        Icon(icono, contentDescription = descripcion, tint = AgroColors.PrimaryDark, modifier = Modifier.size(16.dp))
     }
 }

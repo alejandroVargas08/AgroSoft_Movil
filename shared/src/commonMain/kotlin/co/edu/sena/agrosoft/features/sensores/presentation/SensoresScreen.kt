@@ -64,7 +64,7 @@ fun SensoresScreen(vm: SensoresViewModel, onAbrir: (Int) -> Unit) {
                             color = if (activo) Color.White else AgroColors.TextMuted,
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(if (activo) AgroColors.Primary else Color.White)
+                                .background(if (activo) AgroColors.Primary else AgroColors.Surface)
                                 .border(1.dp, if (activo) AgroColors.Primary else AgroColors.Border, CircleShape)
                                 .clickable { vm.cambiarFiltro(f) }
                                 .padding(horizontal = 16.dp, vertical = 9.dp),
@@ -90,7 +90,7 @@ private fun Contador(valor: String, etiqueta: String, color: Color, modifier: Mo
     Column(
         modifier
             .clip(RoundedCornerShape(18.dp))
-            .background(Color.White)
+            .background(AgroColors.Surface)
             .border(1.dp, AgroColors.BorderCard, RoundedCornerShape(18.dp))
             .padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -108,7 +108,7 @@ private fun TarjetaSensor(s: Sensor, onClick: () -> Unit) {
 
     Tarjeta(
         modifier = Modifier.fillMaxWidth(),
-        borde = if (alerta) Color(0xFFFECACA) else AgroColors.BorderCard,
+        borde = if (alerta) AgroColors.BordeRojo else AgroColors.BorderCard,
         onClick = onClick,
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
@@ -173,7 +173,7 @@ internal fun BarraRango(s: Sensor) {
     val fuera = v != null && (v < min || v > max)
     BoxWithConstraints(Modifier.fillMaxWidth().height(10.dp)) {
         Box(
-            Modifier.align(Alignment.Center).fillMaxWidth().height(4.dp).clip(CircleShape).background(Color(0xFFC8E6C9)),
+            Modifier.align(Alignment.Center).fillMaxWidth().height(4.dp).clip(CircleShape).background(AgroColors.Pista),
         )
         if (fraccion != null) {
             Box(

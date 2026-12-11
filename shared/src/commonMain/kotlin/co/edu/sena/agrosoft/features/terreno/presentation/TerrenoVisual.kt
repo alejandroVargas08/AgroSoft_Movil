@@ -60,12 +60,12 @@ internal fun ImagenApi(
         contentScale = escala,
         modifier = modifier,
         loading = {
-            Box(Modifier.fillMaxSize().background(Color(0xFFE8F0EA)), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize().background(AgroColors.VerdeFondo), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = AgroColors.Primary, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
             }
         },
         error = {
-            Box(Modifier.fillMaxSize().background(Color(0xFFE8F0EA)), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize().background(AgroColors.VerdeFondo), contentAlignment = Alignment.Center) {
                 Icon(Lucide.ImageOff, contentDescription = null, tint = AgroColors.TextMuted, modifier = Modifier.size(24.dp))
             }
         },
@@ -99,17 +99,17 @@ internal fun hectareas(valor: Double?): String {
 internal data class Etiqueta(val texto: String, val color: Color, val fondo: Color)
 
 internal fun estadoDe(v: Vuelo): Etiqueta = when {
-    v.enProceso -> Etiqueta("Analizando", Color(0xFF1D4ED8), Color(0xFFDBEAFE))
-    v.analizado -> Etiqueta("Analizado", Color(0xFF047857), Color(0xFFD1FAE5))
+    v.enProceso -> Etiqueta("Analizando", AgroColors.TextoAzul, AgroColors.AzulClaro)
+    v.analizado -> Etiqueta("Analizado", AgroColors.TextoMenta, AgroColors.MentaClaro)
     v.estado == "ERROR" || v.ultimoAnalisis?.estado == "ERROR" -> Etiqueta("Con error", AgroColors.Error, AgroColors.ErrorSoft)
     v.estado == "CON_IMAGENES" -> Etiqueta("Con imágenes", AgroColors.Warning, AgroColors.WarningSoft)
-    else -> Etiqueta("Registrado", AgroColors.TextSecondary, Color(0xFFF1F5F9))
+    else -> Etiqueta("Registrado", AgroColors.TextSecondary, AgroColors.GrisSuave)
 }
 
 internal fun saludDe(pct: Double?): Etiqueta = when {
-    pct == null -> Etiqueta("SIN DATOS", AgroColors.TextSecondary, Color(0xFFF1F5F9))
-    pct >= 70 -> Etiqueta("SALUDABLE", Color(0xFF047857), Color(0xFFD1FAE5))
-    pct >= 40 -> Etiqueta("ESTRÉS MODERADO", Color(0xFFB45309), Color(0xFFFEF3C7))
+    pct == null -> Etiqueta("SIN DATOS", AgroColors.TextSecondary, AgroColors.GrisSuave)
+    pct >= 70 -> Etiqueta("SALUDABLE", AgroColors.TextoMenta, AgroColors.MentaClaro)
+    pct >= 40 -> Etiqueta("ESTRÉS MODERADO", AgroColors.TextoAmbar, AgroColors.AmbarClaro)
     else -> Etiqueta("ESTRÉS ALTO", AgroColors.Error, AgroColors.ErrorSoft)
 }
 

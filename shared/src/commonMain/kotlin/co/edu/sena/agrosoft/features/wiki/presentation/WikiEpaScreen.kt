@@ -40,7 +40,7 @@ private data class EstiloTipo(val etiqueta: String, val icono: ImageVector, val 
 private fun estiloDe(tipo: String): EstiloTipo = when (tipo) {
     "PLAGA" -> EstiloTipo("Plaga", Lucide.TriangleAlert, AgroColors.AccentSoft, AgroColors.Accent)
     "ARVENSE" -> EstiloTipo("Arvense", Lucide.Leaf, AgroColors.SuccessSoft, AgroColors.Chip)
-    else -> EstiloTipo("Enfermedad", Lucide.Bug, Color(0xFFFEE2E2), Color(0xFFB91C1C))
+    else -> EstiloTipo("Enfermedad", Lucide.Bug, AgroColors.RojoClaro, AgroColors.TextoRojo)
 }
 
 @Composable
@@ -61,8 +61,8 @@ fun WikiEpaScreen(vm: WikiViewModel, onAbrir: (Epa) -> Unit) {
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = AgroColors.Primary,
                 unfocusedBorderColor = AgroColors.Border,
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
+                focusedContainerColor = AgroColors.Surface,
+                unfocusedContainerColor = AgroColors.Surface,
                 cursorColor = AgroColors.Primary,
             ),
         )
@@ -225,7 +225,7 @@ fun DetalleEpaScreen(vm: WikiViewModel) {
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        epa.temporadas.forEach { Insignia(it, Color(0xFFDBEAFE), Color(0xFF1D4ED8)) }
+                        epa.temporadas.forEach { Insignia(it, AgroColors.AzulClaro, AgroColors.TextoAzul) }
                     }
                 }
                 epa.notasEstacionalidad?.takeIf { it.isNotBlank() }?.let {
@@ -339,13 +339,13 @@ private fun Chip(texto: String, activo: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .height(36.dp)
             .clip(CircleShape)
-            .background(if (activo) AgroColors.Primary else Color.White.copy(alpha = 0.65f))
-            .border(1.dp, if (activo) AgroColors.Primary else Color.White, CircleShape)
+            .background(if (activo) AgroColors.Primary else AgroColors.Surface.copy(alpha = 0.65f))
+            .border(1.dp, if (activo) AgroColors.Primary else AgroColors.Border, CircleShape)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(texto, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (activo) Color.White else Color(0xFF607366))
+        Text(texto, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (activo) Color.White else AgroColors.TextoFiltro)
     }
 }
 

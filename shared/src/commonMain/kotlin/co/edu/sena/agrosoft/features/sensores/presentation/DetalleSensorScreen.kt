@@ -159,7 +159,7 @@ fun DetalleSensorScreen(vm: SensoresViewModel) {
 @Composable
 private fun SelectorPeriodo(actual: Periodo, onCambiar: (Periodo) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFFEEF4EC)).padding(4.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(AgroColors.VerdeFondo).padding(4.dp),
     ) {
         Periodo.entries.forEach { p ->
             val activo = p == actual
@@ -168,7 +168,7 @@ private fun SelectorPeriodo(actual: Periodo, onCambiar: (Periodo) -> Unit) {
                     .weight(1f)
                     .height(32.dp)
                     .clip(RoundedCornerShape(9.dp))
-                    .background(if (activo) Color.White else Color.Transparent)
+                    .background(if (activo) AgroColors.Elevado else Color.Transparent)
                     .clickable { onCambiar(p) },
                 contentAlignment = Alignment.Center,
             ) {
@@ -256,7 +256,7 @@ private fun Leyenda(color: Color, texto: String) {
 @Composable
 private fun Estadistica(valor: String, etiqueta: String, modifier: Modifier) {
     Column(
-        modifier.clip(RoundedCornerShape(16.dp)).background(Color.White).padding(vertical = 12.dp, horizontal = 4.dp),
+        modifier.clip(RoundedCornerShape(16.dp)).background(AgroColors.Surface).padding(vertical = 12.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(valor, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = AgroColors.Title, maxLines = 1)

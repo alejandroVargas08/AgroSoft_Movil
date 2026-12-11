@@ -186,7 +186,7 @@ fun LoginScreen(
                     contentPadding = PaddingValues(0.dp),
                     border = BorderStroke(1.dp, AgroColors.Primary),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = Color.White,
+                        containerColor = AgroColors.Surface,
                         contentColor = AgroColors.Primary,
                     ),
                 ) {
@@ -280,7 +280,7 @@ private fun Campo(
                     .fillMaxWidth()
                     .height(48.dp)
                     .clip(Esquinas)
-                    .background(Color.White)
+                    .background(AgroColors.Surface)
                     .border(1.dp, if (enfocado) AgroColors.Primary else AgroColors.Border, Esquinas)
                     .padding(start = 12.dp, end = if (alFinal != null) 4.dp else 12.dp),
             ) {

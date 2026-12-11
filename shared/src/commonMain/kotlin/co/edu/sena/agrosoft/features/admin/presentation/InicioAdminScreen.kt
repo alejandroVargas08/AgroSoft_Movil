@@ -133,8 +133,8 @@ private fun Kpi(
     Column(
         modifier
             .clip(forma)
-            .background(if (resaltado) AgroColors.AccentSoft else Color.White)
-            .border(1.dp, if (resaltado) Color(0xFFFED7AA) else AgroColors.BorderCard, forma)
+            .background(if (resaltado) AgroColors.AccentSoft else AgroColors.Surface)
+            .border(1.dp, if (resaltado) AgroColors.BordeNaranja else AgroColors.BorderCard, forma)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(16.dp),
     ) {

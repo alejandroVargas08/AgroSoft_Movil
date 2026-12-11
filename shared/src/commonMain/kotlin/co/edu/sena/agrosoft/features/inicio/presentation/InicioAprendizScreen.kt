@@ -81,7 +81,7 @@ private fun TarjetaProximaTarea(tarea: TareaProxima, onContinuar: () -> Unit) {
             .fillMaxWidth()
             .shadow(8.dp, forma, ambientColor = Color(0x1A1A4D2E), spotColor = Color(0x1A1A4D2E))
             .clip(forma)
-            .background(Brush.linearGradient(listOf(AgroColors.Primary.copy(alpha = 0.95f), AgroColors.PrimaryDark)))
+            .background(Brush.linearGradient(listOf(AgroColors.Primary.copy(alpha = 0.95f), AgroColors.VerdeProfundo)))
             .padding(20.dp),
     ) {
         Row(verticalAlignment = Alignment.Top) {
@@ -99,7 +99,7 @@ private fun TarjetaProximaTarea(tarea: TareaProxima, onContinuar: () -> Unit) {
                     it,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    color = if (tarea.devuelta) AgroColors.Error else Color(0xFFA54400),
+                    color = if (tarea.devuelta) AgroColors.Error else AgroColors.TextoAviso,
                     modifier = Modifier
                         .clip(CircleShape)
                         .background(if (tarea.devuelta) AgroColors.ErrorSoft else AgroColors.AccentSoft)
@@ -119,7 +119,7 @@ private fun TarjetaProximaTarea(tarea: TareaProxima, onContinuar: () -> Unit) {
                 .fillMaxWidth()
                 .height(44.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color.White)
+                .background(AgroColors.Surface)
                 .clickable(onClick = onContinuar),
             contentAlignment = Alignment.Center,
         ) {
@@ -160,7 +160,7 @@ private fun TarjetaClima(clima: ClimaResumen, onClick: () -> Unit) {
                 Column(Modifier.weight(1f)) {
                     Text(clima.estacion, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = AgroColors.Title)
                     clima.actualizado?.let {
-                        Text("Actualizado ${it.lowercase()}", fontSize = 10.sp, color = Color(0xFF6A7D6D))
+                        Text("Actualizado ${it.lowercase()}", fontSize = 10.sp, color = AgroColors.TextoDetalle)
                     }
                 }
                 Box(
@@ -172,7 +172,7 @@ private fun TarjetaClima(clima: ClimaResumen, onClick: () -> Unit) {
                     if (clima.conectada) "Conectada" else "Sin conexión",
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    color = if (clima.conectada) Color(0xFF047857) else AgroColors.TextSecondary,
+                    color = if (clima.conectada) AgroColors.TextoMenta else AgroColors.TextSecondary,
                 )
             }
             Spacer(Modifier.height(12.dp))
@@ -195,19 +195,19 @@ private fun TarjetaClima(clima: ClimaResumen, onClick: () -> Unit) {
                         .background(AgroColors.AccentSoft)
                         .padding(12.dp),
                 ) {
-                    Icon(Lucide.Sun, contentDescription = null, tint = Color(0xFF8B3C05), modifier = Modifier.size(16.dp))
+                    Icon(Lucide.Sun, contentDescription = null, tint = AgroColors.TextoClima, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
                         "UV ${nivelUv(clima.uv!!).lowercase()}: usa gorra, manga larga y bloqueador antes de salir al campo.",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color(0xFF8B3C05),
+                        color = AgroColors.TextoClima,
                     )
                 }
             }
             if (clima.enAlerta > 0) {
                 Spacer(Modifier.height(12.dp))
-                Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE0E9DF)))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(AgroColors.Separador))
                 Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -237,7 +237,7 @@ private fun RowScope.Medida(icono: ImageVector, color: Color, valor: String, eti
         Icon(icono, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
         Spacer(Modifier.height(4.dp))
         Text(valor, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = AgroColors.Title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(etiqueta, fontSize = 9.sp, color = Color(0xFF6A7D6D), maxLines = 1)
+        Text(etiqueta, fontSize = 9.sp, color = AgroColors.TextoDetalle, maxLines = 1)
     }
 }
 
@@ -246,7 +246,7 @@ private fun TarjetaVuelo(vuelo: VueloResumen, onClick: () -> Unit) {
     Tarjeta(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         Row(Modifier.height(IntrinsicSize.Min)) {
             Box(
-                modifier = Modifier.fillMaxWidth(0.38f).fillMaxHeight().defaultMinSize(minHeight = 122.dp).background(Color(0xFFD7E6D2)),
+                modifier = Modifier.fillMaxWidth(0.38f).fillMaxHeight().defaultMinSize(minHeight = 122.dp).background(AgroColors.FondoImagen),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Lucide.Plane, contentDescription = null, tint = AgroColors.Primary, modifier = Modifier.size(32.dp))
